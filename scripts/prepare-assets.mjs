@@ -8,7 +8,7 @@ const originals = 'Regenerate_assets/Logo Regenerate';
 for (const [source, target] of [['Regenerate Negativo.png','logo-color.webp'], ['Regemerate Positivo.png','logo-white.webp']]) {
   await sharp(path.join(originals, source)).trim().resize({ width: 260 }).webp({ lossless: true }).toFile(`public/images/${target}`);
 }
-await sharp(path.join(originals, 'Regenerate Negativo.png')).trim().resize({ width: 96, height: 96, fit: 'contain', background: '#f6f7f4' }).png().toFile('public/images/favicon.png');
+await import('./prepare-favicon.mjs');
 const generated = process.env.GENERATED_IMAGES_DIR;
 if (generated) {
   const specs = [

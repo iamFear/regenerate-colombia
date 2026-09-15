@@ -22,7 +22,9 @@ const year = new Date().getFullYear();
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
     {Astro.site && <meta property="og:image" content={new URL('/images/botanical-hero.webp', Astro.site)} />}
-    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png?v=2" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <link rel="preload" as="image" href="/images/botanical-hero.webp" imagesrcset="/images/botanical-hero-small.webp 800w, /images/botanical-hero.webp 1600w" imagesizes="(max-width: 700px) 100vw, 92vw" />
   </head>
   <body>
