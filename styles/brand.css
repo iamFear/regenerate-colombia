@@ -1,0 +1,80 @@
+/* Regenerate — brand values from ../design.md. */
+:root {
+  --color-primary: #55ABC4;
+  --color-primary-rgb: 85, 171, 196;
+  --color-bg-light: #FFFFFF;
+  --color-text-light: #1F2937;
+  --color-bg-dark: #0F172A;
+  --color-text-dark: #F8FAFC;
+  --font-family-sans: 'Inter', 'Montserrat', system-ui, -apple-system, sans-serif;
+
+  /* Semantic values; darker cyan is an accessibility extension. */
+  --color-bg: var(--color-bg-light);
+  --color-text: var(--color-text-light);
+  --color-link: #26738A;
+  --color-focus: #26738A;
+  --color-action-bg: var(--color-primary);
+  --color-action-text: var(--color-bg-dark);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --color-bg: var(--color-bg-dark);
+  --color-text: var(--color-text-dark);
+  --color-link: var(--color-primary);
+  --color-focus: var(--color-primary);
+  color-scheme: dark;
+}
+
+[data-theme="monochrome"] {
+  --color-primary: #000000;
+  --color-primary-rgb: 0, 0, 0;
+  --color-bg: #FFFFFF;
+  --color-text: #000000;
+  --color-link: #000000;
+  --color-focus: #000000;
+  --color-action-bg: #000000;
+  --color-action-text: #FFFFFF;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
+}
+
+@media print {
+  :root, [data-theme] {
+    --color-primary: #000000;
+    --color-primary-rgb: 0, 0, 0;
+    --color-bg: #FFFFFF;
+    --color-text: #000000;
+    --color-link: #000000;
+    --color-focus: #000000;
+    --color-action-bg: #000000;
+    --color-action-text: #FFFFFF;
+    color-scheme: light;
+  }
+}
