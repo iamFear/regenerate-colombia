@@ -1,42 +1,28 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionButton = document.querySelector<HTMLButtonElement>('#motion-toggle');
 let motionPaused = reducedMotion.matches;
-let motionContext: gsap.Context | undefined;
-let motionMedia: gsap.MatchMedia | undefined;
-
-function configureMotion() {
-  motionMedia?.revert();
-  motionContext?.revert();
+const desktop = window.matchMedia('(min-width: 1000px)');
+let stopMotion: (() => void) | undefined;
+let refresh = () => {};
+let generation = 0;
+async function configureMotion() {
+  const current = ++generation;
+  stopMotion?.();
+  stopMotion = undefined;
   document.documentElement.classList.toggle('motion-paused', motionPaused);
   motionButton?.setAttribute('aria-pressed', String(motionPaused));
   if (motionButton) motionButton.textContent = motionPaused ? 'Activar animaciones' : 'Pausar animaciones';
-  if (motionPaused) return;
-  motionContext = gsap.context(() => {
-    // Visible content is the default. Motion never gates reading or hydration.
-    gsap.from('.hero-visual', { y: 22, duration: 1.4, ease: 'power3.out', clearProps: 'transform' });
-    gsap.utils.toArray<HTMLElement>('.section-heading').forEach(heading => {
-      gsap.from(heading, { y: 32, duration: .95, ease: 'power3.out', scrollTrigger: { trigger: heading, start: 'top 94%', once: true }, clearProps: 'transform' });
-    });
-  });
-  motionMedia = gsap.matchMedia();
-  motionMedia.add('(min-width: 1000px)', () => {
-    ScrollTrigger.create({ trigger: '.process-intro', start: 'top 90px', endTrigger: '.process-steps', end: 'bottom bottom-=40px', pin: true, pinSpacing: false, invalidateOnRefresh: true });
-    const photo = document.querySelector('.scale-image');
-    if (photo) {
-      gsap.fromTo(photo, { scale: .8 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.habit-visual', start: 'top bottom', end: 'top 22%', scrub: 1 } });
-      gsap.fromTo(photo, { opacity: 1, filter: 'brightness(1)' }, { opacity: .2, filter: 'brightness(0.7)', ease: 'none', scrollTrigger: { trigger: '.habit-visual', start: 'bottom 30%', end: 'bottom top', scrub: 1 } });
-    }
-  });
-  ScrollTrigger.refresh();
+  if (motionPaused || !desktop.matches) return;
+  const motion = await import('./motion');
+  if (generation !== current) return;
+  stopMotion = motion.start();
+  refresh = motion.refresh;
 }
+desktop.addEventListener('change', configureMotion);
 configureMotion();
 motionButton?.addEventListener('click', () => { motionPaused = !motionPaused; configureMotion(); });
 reducedMotion.addEventListener('change', event => { motionPaused = event.matches; configureMotion(); });
-window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+window.addEventListener('load', () => refresh(), { once: true });
 
 const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle');
 const mobileNav = document.querySelector<HTMLElement>('#mobile-nav');
@@ -55,7 +41,7 @@ menuButton?.addEventListener('click', () => {
 mobileNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') closeMenu(true); });
 document.addEventListener('click', event => { if (event.target instanceof Node && !mobileNav?.contains(event.target) && !menuButton?.contains(event.target)) closeMenu(); });
-window.matchMedia('(min-width: 801px)').addEventListener('change', event => { if (event.matches) closeMenu(); });
+window.matchMedia('(min-width: 961px)').addEventListener('change', event => { if (event.matches) closeMenu(); });
 
 const panels = [...document.querySelectorAll<HTMLElement>('[data-service-panel]')];
 function activatePanel(panel: HTMLElement) {
@@ -67,7 +53,7 @@ function activatePanel(panel: HTMLElement) {
     const content = item.querySelector<HTMLElement>('.service-content');
     if (content) content.hidden = !active;
   });
-  window.setTimeout(() => ScrollTrigger.refresh(), motionPaused ? 0 : 700);
+  window.setTimeout(() => refresh(), motionPaused ? 0 : 700);
 }
 panels.forEach((panel, i) => {
   const trigger = panel.querySelector<HTMLButtonElement>('button');
@@ -96,7 +82,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-carousel]').forEach(button =
   slides.forEach((slide, i) => { slide.hidden = i !== slideIndex; });
   const status = document.querySelector('#carousel-status');
   if (status) status.textContent = `${slideIndex + 1} / ${slides.length}`;
-  if (!motionPaused) gsap.fromTo(slides[slideIndex], { y: 10, opacity: .6 }, { y: 0, opacity: 1, duration: .4, ease: 'power2.out', clearProps: 'transform,opacity' });
+  if (!motionPaused) slides[slideIndex].animate([{ transform: 'translateY(10px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'ease-out' });
 }));
 
 document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach(link => link.addEventListener('click', () => {
@@ -104,7 +90,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach(link => link
   if (select && link.dataset.plan) select.value = link.dataset.plan;
 }));
 
-document.querySelectorAll<HTMLDetailsElement>('.faq-list details').forEach(details => details.addEventListener('toggle', () => ScrollTrigger.refresh()));
+document.querySelectorAll<HTMLDetailsElement>('.faq-list details').forEach(details => details.addEventListener('toggle', () => refresh()));
 const privacy = document.querySelector<HTMLDetailsElement>('#privacidad');
 document.querySelectorAll('a[href="#privacidad"]').forEach(link => link.addEventListener('click', () => { if (privacy) privacy.open = true; }));
 if (location.hash === '#privacidad' && privacy) privacy.open = true;
@@ -115,6 +101,37 @@ const dateInput = document.querySelector<HTMLInputElement>('#date');
 function colombiaToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 if (dateInput) dateInput.min = colombiaToday();
 dateInput?.addEventListener('input', () => dateInput.setCustomValidity(''));
+const slot = document.querySelector<HTMLSelectElement>('#slot');
+const timeInput = document.querySelector<HTMLSelectElement>('#time');
+const submitLabel = form?.querySelector('button[type="submit"] span');
+function reflectSlot() {
+  for (const input of [dateInput, timeInput]) {
+    if (!input) continue;
+    input.disabled = Boolean(slot?.value);
+    input.closest('.field')?.toggleAttribute('hidden', input.disabled);
+  }
+  const hint = document.querySelector('#date-help');
+  if (hint) hint.textContent = slot?.value ? 'Horario elegido en Colombia: ' + slot.selectedOptions[0].text : 'Hora de Colombia. La fecha está sujeta a confirmación.';
+  if (submitLabel) submitLabel.textContent = slot?.value ? 'Reservar mi consulta' : 'Solicitar mi consulta';
+}
+async function loadSlots() {
+  if (!slot) return;
+  slot.length = 1;
+  reflectSlot();
+  const calendar = document.querySelector<HTMLElement>('#local-calendar');
+  if (!calendar) return;
+  calendar.hidden = true;
+  try {
+    const response = await fetch('/api/horarios', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return;
+    const { slots } = await response.json();
+    const format = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'full', timeStyle: 'short' });
+    for (const value of slots) slot.add(new Option(format.format(new Date(value + ':00-05:00')), value));
+    calendar.hidden = slot.length === 1;
+  } catch { /* The contact form remains available if the calendar is offline. */ }
+}
+slot?.addEventListener('change', reflectSlot);
+void loadSlots();
 form?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!formStatus) return;
@@ -138,28 +155,59 @@ form?.addEventListener('submit', async event => {
     showStatus('Formulario completado. Esta es una demostración: no se han enviado tus datos ni reservado una cita. El canal de contacto estará disponible cuando se habilite la agenda.');
     return;
   }
+  const netlify = endpoint === 'netlify';
   let destination: URL;
   try {
-    destination = new URL(endpoint, window.location.origin);
+    destination = new URL(netlify ? '/' : endpoint, window.location.origin);
     if (destination.protocol !== 'https:' && destination.origin !== window.location.origin) throw new Error('Invalid endpoint');
   } catch { showStatus('No es posible enviar la solicitud en este momento. Tus datos no se han enviado. Inténtalo más tarde.', true); return; }
+  if (submit?.disabled) return;
+  const selectedSlot = slot?.value || null;
+  const selectedLabel = slot?.selectedOptions[0]?.text;
+  if (slot) slot.disabled = true;
   if (submit) submit.disabled = true;
   if (label) label.textContent = 'Enviando solicitud…';
   formStatus.hidden = true;
   try {
+    if (netlify) {
+      const fields = new URLSearchParams();
+      data.forEach((value, key) => fields.set(key, String(value)));
+      fields.set('form-name', 'consulta');
+      const result = await fetch(destination, {
+        method: 'POST', body: fields, signal: AbortSignal.timeout(15000),
+      });
+      if (!result.ok) throw new Error('Netlify Forms rejected submission');
+      showStatus('Solicitud enviada. Te contactaremos para acordar los detalles. Tu cita se reservará cuando confirmemos la disponibilidad contigo.');
+      form.reset();
+      return;
+    }
     const response = await fetch(destination.href, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: data.get('name'), email: data.get('email'), phone: data.get('phone'), service: data.get('service'), preferredDate: data.get('preferredDate') || null, preferredTime: data.get('preferredTime'), consent: data.get('consent') === 'on', timezone: 'America/Bogota' }),
+      body: JSON.stringify({ name: data.get('name'), email: data.get('email'), phone: data.get('phone'), service: data.get('service'), preferredDate: data.get('preferredDate') || null, preferredTime: data.get('preferredTime') || 'sin-preferencia', ...(selectedSlot && { slot: selectedSlot }), consent: data.get('consent') === 'on', timezone: 'America/Bogota' }),
       signal: AbortSignal.timeout(15000),
     });
+    if (response.status === 409 && selectedSlot) {
+      await loadSlots();
+      showStatus('Ese horario ya no está disponible. Elige otro o solicita que te contactemos.', true);
+      return;
+    }
     if (!response.ok) throw new Error('Request failed');
+    const receipt = await response.json();
+    if (receipt.registered !== true || !receipt.id || (selectedSlot && receipt.slot !== selectedSlot)) throw new Error('Missing receipt');
+    if (selectedSlot) {
+      showStatus('Consulta reservada para el ' + selectedLabel + ' (hora de Colombia). Referencia: ' + receipt.id);
+      form.reset();
+      await loadSlots();
+      return;
+    }
     showStatus('Recibimos tu solicitud. Te contactaremos para acordar los detalles. La cita quedará reservada cuando confirmemos la disponibilidad contigo.');
     form.reset();
   } catch {
-    showStatus('No pudimos confirmar la recepción de tu solicitud. Conservamos lo que escribiste para que puedas intentarlo de nuevo. Todavía no hay una cita reservada.', true);
+    showStatus('No pudimos confirmar la recepción de tu solicitud. Conservamos lo que escribiste para que puedas intentarlo de nuevo. Si elegiste una hora, verifica la reserva con Esther antes de repetirla.', true);
   } finally {
     if (submit) submit.disabled = false;
-    if (label) label.textContent = 'Solicitar mi consulta';
+    if (slot) slot.disabled = false;
+    reflectSlot();
   }
 });
 form?.querySelector<HTMLInputElement>('#name')?.addEventListener('input', event => (event.currentTarget as HTMLInputElement).setCustomValidity(''));

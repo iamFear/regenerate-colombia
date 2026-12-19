@@ -9,7 +9,10 @@
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
     "test": "playwright test",
-    "audit": "node scripts/lighthouse.mjs"
+    "audit": "node scripts/lighthouse.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "test:server": "node --test server/*.test.mjs",
+    "build:netlify": "SITE_URL=https://regenerate-colombia.netlify.app PUBLIC_BOOKING_ENDPOINT=netlify npm run build"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.0",

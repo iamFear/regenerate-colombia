@@ -1,0 +1,46 @@
+name: Lighthouse
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBLIC_BOOKING_ENDPOINT: /api/solicitudes
+      PUBLIC_CAL_URL: https://cal.com/daniel-burgoa-bicdjk/consulta-esther
+      PUBLIC_PRIVACY_CONTROLLER: Regenerate CI
+      PUBLIC_PRIVACY_CONTACT: pruebas@example.org
+      PUBLIC_RETENTION_DAYS: '30'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node --test server/*.test.mjs
+      - run: npm test
+      - name: Medir móvil y escritorio
+        run: |
+          export DATABASE_PATH="$RUNNER_TEMP/lighthouse.sqlite"
+          node server/index.mjs &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4322/ -o /dev/null
+          CHROME_PATH="$(command -v google-chrome)" npm run audit
+      - name: Conservar informes HTML y JSON
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse
+          path: reports/lighthouse-*
+          retention-days: 14

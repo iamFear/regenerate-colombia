@@ -2,10 +2,22 @@
 import '@fontsource-variable/outfit';
 import '../../styles/brand.css';
 import '../styles/global.css';
+import Agenda from '../components/Agenda.astro';
 import Icon from '../components/Icon.astro';
 import { services, money, faqs } from '../data/site';
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const bookingEndpoint = import.meta.env.PUBLIC_BOOKING_ENDPOINT || '';
+const controller = import.meta.env.PUBLIC_PRIVACY_CONTROLLER?.trim();
+const contact = import.meta.env.PUBLIC_PRIVACY_CONTACT?.trim();
+const days = Number(import.meta.env.PUBLIC_RETENTION_DAYS);
+const bookingEndpoint = import.meta.env.PUBLIC_BOOKING_ENDPOINT?.trim() || '';
+const netlify = bookingEndpoint === 'netlify';
+if (bookingEndpoint && (!controller || !contact || !Number.isInteger(days) || days < 1 || days > 3650)) {
+  throw new Error('Completa los datos de privacidad del formulario en .env.');
+}
+const calUrl = (import.meta.env.PUBLIC_CAL_URL ?? 'https://cal.com/daniel-burgoa-bicdjk/consulta-esther').trim().replace(/\/+$/, '');
+if (calUrl && !/^https:\/\/cal\.com\/[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_-]+$/.test(calUrl)) {
+  throw new Error('PUBLIC_CAL_URL debe ser el enlace de un evento de Cal.com.');
+}
 const year = new Date().getFullYear();
 ---
 <!doctype html>
@@ -13,67 +25,78 @@ const year = new Date().getFullYear();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Regenerate Colombia | Tu bienestar empieza por conocerte</title>
+    <title>Regenerate Colombia | Epigenética y nutrición con Esther Gómez</title>
     <meta name="description" content="Conoce los informes epigenéticos Epixlife y su interpretación con Esther Gómez. Orientación en hábitos y nutrición, precios y solicitud de consulta en Colombia." />
     <meta name="theme-color" content="#f6f7f4" />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:title" content="Regenerate Colombia — Tu bienestar empieza por conocerte" />
+    <meta property="og:title" content="Regenerate Colombia — Epigenética y nutrición con Esther Gómez" />
     <meta property="og:description" content="Test epigenético Epixlife, interpretación y acompañamiento con Esther Gómez." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
-    {Astro.site && <meta property="og:image" content={new URL('/images/botanical-hero.webp', Astro.site)} />}
+    {Astro.site && <meta property="og:image" content={new URL('/images/esther.webp', Astro.site)} />}
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png?v=2" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
-    <link rel="preload" as="image" href="/images/botanical-hero.webp" imagesrcset="/images/botanical-hero-small.webp 800w, /images/botanical-hero.webp 1600w" imagesizes="(max-width: 700px) 100vw, 92vw" />
+    <link rel="preload" as="image" href="/images/esther.webp" fetchpriority="high" />
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="header wrap">
       <a href="#" class="brand" aria-label="Regenerate Colombia, inicio"><img src="/images/logo-color.webp" alt="Regenerate" width="110" height="58" fetchpriority="high" /></a>
       <nav class="desktop-nav" aria-label="Navegación principal">
-        <a href="#enfoque">Nuestro enfoque</a><a href="#proceso">Cómo funciona</a><a href="#esther">Conoce a Esther</a><a href="#planes">Servicios</a>
+        <a href="#enfoque">Nuestro enfoque</a><a href="#proceso">Cómo funciona</a><a href="#esther">Conoce a Esther</a><a href="#planes">Servicios y precios</a>
       </nav>
-      <a class="button button-small nav-cta" href="#consulta">Hablemos de ti <Icon name="diagonal" size={17} /></a>
+      <a class="button button-small nav-cta" href="#consulta">Agenda tu consulta <Icon name="diagonal" size={17} /></a>
       <button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Abrir menú"><span></span><span></span></button>
       <nav id="mobile-nav" class="mobile-nav" aria-label="Navegación móvil" hidden><a href="#enfoque">Nuestro enfoque</a><a href="#proceso">Cómo funciona</a><a href="#esther">Conoce a Esther</a><a href="#planes">Servicios y precios</a><a href="#consulta">Agendar una consulta</a></nav>
     </header>
     <main id="contenido" class="overflow-x-hidden w-full max-w-full">
-      <section class="hero wrap" aria-labelledby="hero-title">
-        <h1 id="hero-title" class="max-w-6xl">Tu bienestar empieza<br /><span>por conocerte.</span></h1>
-        <p class="hero-description">Tu cuerpo tiene una historia. Empecemos a entenderla.<br class="desktop-break" /> Test epigenético Epixlife y acompañamiento cercano con Esther Gómez.</p>
-        <div class="hero-actions"><a href="#consulta" class="button">Agenda tu primera consulta <Icon name="diagonal" /></a><a href="#proceso" class="button button-outline">Descubre cómo funciona <Icon name="arrow" /></a></div>
-        <div class="hero-visual">
-          <img src="/images/botanical-hero.webp" srcset="/images/botanical-hero-small.webp 800w, /images/botanical-hero.webp 1600w" sizes="(max-width: 700px) 100vw, 92vw" alt="Hojas translúcidas iluminadas por la luz de la mañana" width="1600" height="1067" fetchpriority="high" decoding="async" />
-          <div class="hero-image-copy"><span>Menos respuestas genéricas.</span><span>Más espacio para ti.</span></div>
-          <a class="round-link" href="#enfoque" aria-label="Explorar nuestro enfoque"><Icon name="arrow" size={25} /></a>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-layout wrap">
+          <h1 id="hero-title">Tus hábitos,<br /><span>a tu medida.</span></h1>
+          <a class="hero-visual" href="#esther" aria-labelledby="hero-profile-name">
+            <img src="/images/esther.webp" width="1600" height="1067" alt="Esther Gómez en su consultorio" fetchpriority="high" />
+            <span class="hero-profile">
+              <span id="hero-profile-name"><strong>Esther Gómez</strong> Especialista en Epigenética y Nutrigenómica</span>
+              <Icon name="diagonal" size={22} />
+            </span>
+          </a>
+          <div class="hero-copy">
+            <p class="hero-description">Esther Gómez te ayuda a elegir cambios en tu alimentación y tu rutina. Puedes empezar con una conversación o explorar tu informe Epixlife.</p>
+            <div class="hero-actions">
+              <a href="#consulta" class="button">Agenda una consulta <Icon name="diagonal" /></a>
+              <a href="#planes" class="text-link">Ver precios <Icon name="arrow" size={18} /></a>
+            </div>
+          </div>
+          <svg class="hero-strands" aria-hidden="true" viewBox="0 0 610 135" fill="none" stroke="currentColor" stroke-width=".8">
+            {Array.from({length: 13}, (_, i) => <path d={`M -15 ${28+i*8} C 170 ${190-i*8} 390 ${-62+i*16} 625 ${120-i*7}`} />)}
+          </svg>
         </div>
-        <div class="hero-bottom"><span>Epigenética · Nutrición · Hábitos</span><span>Bienestar con una mirada personal <span aria-hidden="true">↘</span></span></div>
       </section>
 
       <section id="enfoque" class="section wrap intro" aria-labelledby="intro-title">
-        <div class="section-heading"><h2 id="intro-title">No hay otro cuerpo<br />como el <span class="inline-image"><img src="/images/botanical-detail.webp" alt="" width="108" height="54" loading="lazy" /></span> tuyo.</h2><p>Por eso, tu bienestar merece algo más que recomendaciones generales. En Regenerate conectamos información, escucha y hábitos que tienen sentido para tu vida.</p></div>
+        <div class="section-heading"><h2 id="intro-title">¿Qué te gustaría<br /><span>cambiar hoy?</span></h2><p>Tal vez quieras organizar mejor tus comidas o entender un informe que ya tienes. Elige por dónde empezar.</p></div>
         <div class="bento grid-flow-dense">
-          <article class="bento-food"><img src="/images/nutrition.webp" alt="Manos preparando un plato con vegetales frescos, aguacate y quinoa" width="1200" height="800" loading="lazy" decoding="async" /><div><Icon name="leaf" size={30} /><h3>La vida real.<br />En el centro de tu bienestar.</h3><p>Lo que comes, cómo descansas y tu entorno forman parte de la conversación.</p></div></article>
-          <article class="bento-report"><div class="card-top"><Icon name="document" size={28} /><span>Epixlife</span></div><h3>Información para<br />hacer mejores preguntas.</h3><p>Un informe de bienestar que revisamos contigo, con contexto y sin tecnicismos innecesarios.</p><a class="text-link" href="#servicios">Conoce el test <Icon name="diagonal" size={19} /></a></article>
-          <article class="bento-human"><Icon name="chat" size={28} /><h3>Un informe no es<br />un acompañamiento.</h3><p>Esther te ayuda a interpretarlo y a plantear tus siguientes pasos.</p><a class="text-link" href="#esther">Conoce a Esther <Icon name="diagonal" size={19} /></a></article>
+          <article class="bento-food"><img src="/images/nutrition.webp" alt="Manos preparando un plato con vegetales frescos, aguacate y quinoa" width="1200" height="800" loading="lazy" decoding="async" /><div><Icon name="leaf" size={30} /><h3>Comer bien cuando<br />tienes poco tiempo.</h3><p>Revisa con Esther qué sueles preparar, qué te gusta y cuánto tiempo tienes para cocinar.</p></div></article>
+          <article class="bento-report"><div class="card-top"><Icon name="document" size={28} /><span>Epixlife</span></div><h3>Entender tu informe.</h3><p>Identifica qué significan las recomendaciones de Epixlife y cuáles vale la pena conversar con Esther.</p><a class="text-link" href="#servicios">Conoce el test <Icon name="diagonal" size={19} /></a></article>
+          <article class="bento-human"><Icon name="chat" size={28} /><h3>Sostener un cambio.</h3><p>Si ya intentaste cambiar un hábito, cuéntale a Esther qué se interpuso y revisen otras opciones.</p><a class="text-link" href="#esther">Conoce a Esther <Icon name="diagonal" size={19} /></a></article>
         </div>
       </section>
 
       <section id="servicios" class="section services-section" aria-labelledby="services-title">
-        <div class="wrap"><div class="section-heading"><h2 id="services-title">De entenderte<br />a cuidarte mejor.</h2><p>Un punto de partida, una conversación y un camino que construimos contigo. Tú decides por dónde empezar.</p></div>
+        <div class="wrap"><div class="section-heading"><h2 id="services-title">Qué incluye<br />el test Epixlife.</h2><p>Explora el test, la sesión de interpretación y la opción de continuar con un seguimiento.</p></div>
           <div class="service-accordion">
             <article class="service-panel active" data-service-panel>
               <button aria-expanded="true" aria-controls="service-test" class="service-trigger"><span>Test epigenético</span><Icon name="plus" /></button>
-              <div id="service-test" class="service-content"><div><h3>Una nueva conversación<br />sobre tus hábitos.</h3><p>El informe de optimización Epixlife parte de una muestra de cabello y reúne orientación sobre bienestar. Esther te ayuda a poner esa información en contexto.</p><a href="#planes" class="text-link">Ver qué incluye <Icon name="arrow" /></a></div><img src="/images/botanical-hero-small.webp" alt="Detalle de hojas, como representación del entorno y los hábitos" width="800" height="533" loading="lazy" /></div>
+              <div id="service-test" class="service-content"><div><h3>De la muestra al informe.</h3><p>El informe de optimización Epixlife parte de una muestra de cabello y reúne orientación sobre bienestar. Esther te ayuda a poner esa información en contexto.</p><a href="#planes" class="text-link">Ver qué incluye <Icon name="arrow" /></a></div><img src="/images/botanical-hero-small.webp" alt="Detalle de hojas, como representación del entorno y los hábitos" width="800" height="533" loading="lazy" /></div>
             </article>
             <article class="service-panel" data-service-panel>
               <button aria-expanded="false" aria-controls="service-reading" class="service-trigger"><span>Interpretación</span><Icon name="plus" /></button>
-              <div id="service-reading" class="service-content" hidden><div><h3>Entender el informe.<br />Entender el siguiente paso.</h3><p>Una sesión para revisar el contenido, resolver tus preguntas y distinguir qué puede aportar el informe y cuáles son sus límites.</p><a href="#consulta" class="text-link" data-plan="test">Hablemos de tu informe <Icon name="arrow" /></a></div><img src="/images/nutrition.webp" alt="Alimentación cotidiana como tema de la orientación de bienestar" width="1200" height="800" loading="lazy" /></div>
+              <div id="service-reading" class="service-content" hidden><div><h3>Una sesión con Esther.</h3><p>Una sesión para revisar el contenido, resolver tus preguntas y distinguir qué puede aportar el informe y cuáles son sus límites.</p><a href="#consulta" class="text-link" data-plan="test">Hablemos de tu informe <Icon name="arrow" /></a></div><img src="/images/nutrition.webp" alt="Alimentación cotidiana como tema de la orientación de bienestar" width="1200" height="800" loading="lazy" /></div>
             </article>
             <article class="service-panel" data-service-panel>
               <button aria-expanded="false" aria-controls="service-follow" class="service-trigger"><span>Acompañamiento</span><Icon name="plus" /></button>
-              <div id="service-follow" class="service-content" hidden><div><h3>Pequeños pasos.<br />Más intención.</h3><p>Revisamos tus objetivos, las dificultades que aparecen y los hábitos que puedes sostener. Un proceso flexible que se adapta a tu vida.</p><a href="#consulta" class="text-link" data-plan="seguimiento">Quiero acompañamiento <Icon name="arrow" /></a></div><img src="/images/daily-habits.webp" alt="Una persona caminando tranquilamente por un jardín" width="800" height="1200" loading="lazy" /></div>
+              <div id="service-follow" class="service-content" hidden><div><h3>Revisa cómo te fue.</h3><p>Revisamos tus objetivos, las dificultades que aparecen y los hábitos que puedes sostener. Un proceso flexible que se adapta a tu vida.</p><a href="#consulta" class="text-link" data-plan="seguimiento">Quiero acompañamiento <Icon name="arrow" /></a></div><img src="/images/daily-habits.webp" alt="Una persona caminando tranquilamente por un jardín" width="800" height="1200" loading="lazy" /></div>
             </article>
           </div>
           <p class="scope-note"><Icon name="shield" size={19} /><span>Orientación para tu bienestar. El informe no diagnostica, trata, cura ni previene enfermedades, y no sustituye la atención médica. <a href="https://epixlife.com/informe-optimizacion/" target="_blank" rel="noopener noreferrer">Conoce su alcance en Epixlife.</a></span></p>
@@ -81,35 +104,38 @@ const year = new Date().getFullYear();
       </section>
 
       <section id="proceso" class="section wrap process" aria-labelledby="process-title">
-        <div class="process-intro"><h2 id="process-title">Un proceso sencillo.<br /><span>Una mirada<br class="desktop-break" /> más personal.</span></h2><p>No necesitas saber de epigenética.<br />Para eso estamos aquí.</p><a href="#consulta" class="button button-outline">Demos el primer paso <Icon name="diagonal" /></a><div class="process-detail" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div></div>
+        <div class="process-intro"><h2 id="process-title">Cómo funciona<br /><span>la consulta.</span></h2><p>Puedes empezar sin hacerte el test.</p><a href="#consulta" class="button button-outline">Hablar con Esther <Icon name="diagonal" /></a><div class="process-detail" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div></div>
         <ol class="process-steps">
           <li><span class="step-number">01</span><div><h3>Primero, te escuchamos.</h3><p>Nos cuentas qué buscas y cómo son tus hábitos. Esther explica las opciones para que puedas decidir con claridad, sin compromiso de hacerte el test.</p><span class="step-foot">Una conversación antes de cualquier decisión</span></div></li>
           <li><span class="step-number">02</span><div><h3>Coordinamos tu test.</h3><p>Si decides continuar, te orientamos sobre la muestra de cabello y la elaboración del informe Epixlife. Acordamos contigo la logística y los tiempos.</p><span class="step-foot">Muestra de cabello · Sin extracción de sangre</span></div></li>
-          <li><span class="step-number">03</span><div><h3>Lo entendemos contigo.</h3><p>Revisamos el informe en una sesión de interpretación. Hablamos de alimentación, hábitos y próximos pasos, con seguimiento si quieres continuar.</p><span class="step-foot">Tu informe + Una conversación que lo aterriza</span></div></li>
+          <li><span class="step-number">03</span><div><h3>Revisamos el informe.</h3><p>Revisamos el informe en una sesión de interpretación. Hablamos de alimentación, hábitos y próximos pasos, con seguimiento si quieres continuar.</p><span class="step-foot">Sesión de interpretación · Seguimiento opcional</span></div></li>
         </ol>
       </section>
 
       <section id="esther" class="esther-section" aria-labelledby="esther-title">
-        <div class="wrap esther-grid"><figure class="habit-visual"><img class="scale-image" src="/images/esther.webp" alt="Esther Gómez, especialista en Epigenética y Nutrigenómica, en su espacio de consulta" width="1600" height="1067" loading="lazy" decoding="async" /><figcaption>Esther Gómez · Regenerate Colombia</figcaption></figure><div class="esther-copy"><h2 id="esther-title">La información importa.<br /><span>Quién te acompaña,<br />también.</span></h2><p class="esther-lead">Soy Esther Gómez. Te acompaño a entender tu informe y a dar pasos más conscientes hacia tu bienestar.</p><p>Mi enfoque une epigenética, nutrigenómica y una conversación cercana sobre tu alimentación, tu entorno y tus hábitos. Porque un documento cobra sentido cuando puedes llevarlo a tu día a día.</p><div class="signature"><span>Esther Gómez</span><p>Especialista en Epigenética y Nutrigenómica</p></div><p class="role-note">Mi enfoque está en acompañarte a comprender tu informe y cuidar tus hábitos. Como especialista en Epigenética y Nutrigenómica, no ejerzo la medicina: mi orientación complementa la atención médica, sin sustituir diagnósticos ni tratamientos.</p><a href="#consulta" class="text-link">Me gustaría conversar con Esther <Icon name="diagonal" /></a></div></div>
+        <div class="wrap esther-grid"><figure class="habit-visual"><img class="scale-image" src="/images/esther.webp" alt="Esther Gómez, especialista en Epigenética y Nutrigenómica, en su espacio de consulta" width="1600" height="1067" loading="lazy" decoding="async" /><figcaption>Esther Gómez · Regenerate Colombia</figcaption></figure><div class="esther-copy"><h2 id="esther-title">Hola, soy<br /><span>Esther Gómez.</span></h2><p class="esther-lead">Me interesa saber cómo es un día normal para ti, desde lo que desayunas hasta la hora a la que descansas.</p><p>Si traes un informe Epixlife, lo leemos juntos. Hablamos de tus dudas y elegimos un cambio que puedas probar en casa.</p><div class="signature"><span>Esther Gómez</span><p>Especialista en Epigenética y Nutrigenómica</p></div><p class="role-note">Mi orientación complementa la atención médica. No soy médica ni realizo diagnósticos o tratamientos.</p><a href="#consulta" class="text-link">Me gustaría conversar con Esther <Icon name="diagonal" /></a></div></div>
       </section>
 
       <section class="section wrap expectations" aria-labelledby="expect-title">
-        <div class="expect-heading"><h2 id="expect-title">Más claridad.<br />Desde el primer día.</h2><div class="carousel-controls"><button class="circle-button" data-carousel="prev" aria-label="Ver explicación anterior"><Icon name="arrow" /></button><button class="circle-button" data-carousel="next" aria-label="Ver siguiente explicación"><Icon name="arrow" /></button></div></div>
+        <div class="expect-heading"><h2 id="expect-title">Preguntas para<br />tu consulta.</h2><div class="carousel-controls"><button class="circle-button" data-carousel="prev" aria-label="Ver explicación anterior"><Icon name="arrow" /></button><button class="circle-button" data-carousel="next" aria-label="Ver siguiente explicación"><Icon name="arrow" /></button></div></div>
         <div class="carousel" aria-roledescription="carrusel" aria-label="Qué esperar del acompañamiento">
-          <div class="carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="1 de 3"><span class="quote-mark" aria-hidden="true">“</span><p>No necesitas llegar con todas las respuestas. Empezamos por <em>tus preguntas.</em></p><span>Un espacio para escuchar lo que necesitas.</span></div>
-          <div class="carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="2 de 3" hidden><span class="quote-mark" aria-hidden="true">“</span><p>Tu informe es un punto de partida. La conversación le da <em>contexto.</em></p><span>Interpretación clara, con sus posibilidades y sus límites.</span></div>
-          <div class="carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="3 de 3" hidden><span class="quote-mark" aria-hidden="true">“</span><p>Un hábito que cabe en tu vida tiene más sentido que un plan <em>imposible.</em></p><span>Orientación que parte de tu realidad cotidiana.</span></div>
-        </div><div class="carousel-bottom"><span>Así entendemos el acompañamiento en Regenerate.</span><span id="carousel-status" role="status" aria-live="polite">1 / 3</span></div>
+          <div class="carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="1 de 3"><Icon name="chat" size={38} /><p>¿Cómo puedo organizar mis comidas si <em>trabajo por turnos?</em></p><span>Lleva tus horarios y un ejemplo de lo que comes en un día de trabajo.</span></div>
+          <div class="carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="2 de 3" hidden><Icon name="chat" size={38} /><p>¿Por dónde empiezo si el informe sugiere <em>varios cambios?</em></p><span>Marca las recomendaciones que más dudas te generan para revisarlas con Esther.</span></div>
+          <div class="carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="3 de 3" hidden><Icon name="chat" size={38} /><p>¿Qué hago si me cuesta <em>mantener la rutina?</em></p><span>Piensa en un día en que sí lo lograste y en qué fue diferente esa vez.</span></div>
+        </div><div class="carousel-bottom"><span>Ejemplos para preparar tu conversación.</span><span id="carousel-status" role="status" aria-live="polite">1 / 3</span></div>
       </section>
 
-      <section id="planes" class="section plans-section" aria-labelledby="plans-title"><div class="wrap"><div class="section-heading"><h2 id="plans-title">Invierte en conocerte.<br /><span>Empieza a tu ritmo.</span></h2><p>Elige el punto de partida que tenga sentido para ti. Si tienes dudas, lo conversamos antes de decidir.</p></div><p class="price-notice">Precios de referencia en pesos colombianos. Son aproximados y se confirmarán antes de contratar.</p><div class="pricing-grid">{services.map((service, i) => <article class:list={['price-card', { featured: i === 1 }]}><div class="price-card-top"><Icon name={i === 0 ? 'chat' : i === 1 ? 'leaf' : 'sun'} size={28} /><span>{i === 1 ? 'El punto de partida completo' : i === 0 ? 'Para empezar' : 'Para continuar'}</span></div><h3>{service.title}</h3><p>{service.description}</p><div class="price">{money(service.price)} <span>COP / aprox.</span></div><a href="#consulta" data-plan={service.id} class:list={['button', i === 1 ? 'button-dark' : 'button-outline']}>{service.action}<Icon name="diagonal" size={18} /></a><ul>{service.includes.map(item => <li><Icon name="check" size={17} />{item}</li>)}</ul></article>)}</div><p class="pricing-foot">La logística de la muestra y cualquier coste adicional se acuerdan antes de realizar el test. No pagas desde esta página.</p></div></section>
+      <section id="planes" class="section plans-section" aria-labelledby="plans-title"><div class="wrap"><div class="section-heading"><h2 id="plans-title">Servicios <span>y precios.</span></h2><p>Elige el punto de partida que tenga sentido para ti. Si tienes dudas, lo conversamos antes de decidir.</p></div><p class="price-notice">Precios de referencia en pesos colombianos. Son aproximados y se confirmarán antes de contratar.</p><div class="pricing-grid">{services.map((service, i) => <article class:list={['price-card', { featured: i === 1 }]}><div class="price-card-top"><Icon name={i === 0 ? 'chat' : i === 1 ? 'leaf' : 'sun'} size={28} /><span>{i === 1 ? 'El punto de partida completo' : i === 0 ? 'Para empezar' : 'Para continuar'}</span></div><h3>{service.title}</h3><p>{service.description}</p><div class="price">{money(service.price)} <span>COP / aprox.</span></div><a href="#consulta" data-plan={service.id} class:list={['button', i === 1 ? 'button-dark' : 'button-outline']}>{service.action}<Icon name="diagonal" size={18} /></a><ul>{service.includes.map(item => <li><Icon name="check" size={17} />{item}</li>)}</ul></article>)}</div><p class="pricing-foot">La logística de la muestra y cualquier costo adicional se acuerdan antes de realizar el test. No pagas desde esta página.</p></div></section>
 
-      <section class="section wrap faq-section" aria-labelledby="faq-title"><div><h2 id="faq-title">Preguntar también<br />es cuidarte.</h2><p>Lo que te gustaría saber<br />antes de dar el primer paso.</p><a class="text-link" href="#consulta">Tengo otra pregunta <Icon name="diagonal" /></a></div><div class="faq-list">{faqs.map(([question, answer]) => <details><summary>{question}<Icon name="plus" size={20} /></summary><p>{answer}</p></details>)}</div></section>
+      <section class="section wrap faq-section" aria-labelledby="faq-title"><div><h2 id="faq-title">Preguntas<br />frecuentes.</h2><p>Sobre la muestra, el informe y el papel de Esther.</p><a class="text-link" href="#consulta">Tengo otra pregunta <Icon name="diagonal" /></a></div><div class="faq-list">{faqs.map(([question, answer]) => <details><summary>{question}<Icon name="plus" size={20} /></summary><p>{answer}</p></details>)}</div></section>
 
-      <section id="consulta" class="section booking-section" aria-labelledby="booking-title"><div class="wrap booking-grid"><div class="booking-copy"><Icon name="leaf" size={43} /><h2 id="booking-title">El primer paso<br />es una<br /><span>conversación.</span></h2><p>Cuéntanos cómo contactarte y qué servicio te interesa. Acordaremos contigo el día, la modalidad y los detalles de tu consulta.</p><div class="booking-reassurance"><Icon name="chat" size={22} /><span>Con Esther Gómez<br /><small>Atención personalizada en Colombia</small></span></div><p class="booking-fine">Solicitar una consulta no implica comprar un test. Tu cita solo queda reservada después de confirmar la disponibilidad contigo.</p></div>
-        <form id="booking-form" class="booking-form" data-endpoint={bookingEndpoint}>
-          <h3>Hablemos de tu bienestar.</h3><p>Completa tus datos para solicitar una consulta.</p>
-          <div class="form-grid"><div class="field full"><label for="name">Tu nombre <span aria-hidden="true">*</span></label><input id="name" name="name" autocomplete="name" placeholder="¿Cómo te llamas?" required minlength="2" maxlength="100" /></div><div class="field"><label for="email">Correo electrónico <span aria-hidden="true">*</span></label><input type="email" id="email" name="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="160" /></div><div class="field"><label for="phone">WhatsApp <span aria-hidden="true">*</span></label><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+57 300 000 0000" pattern="[+0-9() .\-]{7,25}" title="Escribe entre 7 y 25 caracteres: números, espacios o prefijo internacional." required maxlength="25" /></div><div class="field full"><label for="service">¿Por dónde te gustaría empezar? <span aria-hidden="true">*</span></label><select id="service" name="service" required><option value="" disabled selected>Selecciona una opción</option>{services.map(s => <option value={s.id}>{s.title}</option>)}<option value="orientarme">Todavía no lo sé, quiero orientación</option></select></div><div class="field"><label for="date">Día que prefieres <span class="optional">(opcional)</span></label><input id="date" name="preferredDate" type="date" aria-describedby="date-help" /></div><div class="field"><label for="time">Momento del día</label><select id="time" name="preferredTime"><option value="sin-preferencia">Sin preferencia</option><option value="manana">Mañana</option><option value="tarde">Tarde</option></select></div></div>
+      <section id="consulta" class="section booking-section" aria-labelledby="booking-title"><div class="wrap booking-grid"><div class="booking-copy"><Icon name="leaf" size={43} /><h2 id="booking-title">El primer paso<br />es una<br /><span>conversación.</span></h2><p>Elige cómo empezar. Puedes solicitar orientación antes de decidir si quieres hacerte el test.</p><Agenda calUrl={calUrl} local={!calUrl && bookingEndpoint === '/api/solicitudes'} /><div class="booking-reassurance"><Icon name="chat" size={22} /><span>Con Esther Gómez<br /><small>Atención personalizada en Colombia</small></span></div><p class="booking-fine">Si solo nos dejas tus datos, te contactaremos para acordar la cita.</p></div>
+        <form id="booking-form" method="post" class="booking-form" data-endpoint={bookingEndpoint}
+          name={netlify ? 'consulta' : undefined} action={netlify ? '/' : undefined}
+          data-netlify={netlify ? 'true' : undefined} data-netlify-honeypot={netlify ? 'website' : undefined}>
+          {netlify && <input type="hidden" name="timezone" value="America/Bogota" />}
+          <h3>Hablemos de tu bienestar.</h3><p>{bookingEndpoint ? 'Déjanos tus datos de contacto. Los campos con * son obligatorios.' : 'Demostración · No se enviarán ni guardarán tus datos.'}</p>
+          <div class="form-grid"><div class="field full"><label for="name">Tu nombre <span aria-hidden="true">*</span></label><input id="name" name="name" autocomplete="name" placeholder="¿Cómo te llamas?" required minlength="2" maxlength="100" /></div><div class="field"><label for="email">Correo electrónico <span aria-hidden="true">*</span></label><input type="email" id="email" name="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="160" /></div><div class="field"><label for="phone">WhatsApp <span aria-hidden="true">*</span></label><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+57 300 000 0000" pattern="[+0-9\(\) .\-]{7,25}" title="Escribe entre 7 y 25 caracteres: números, espacios o prefijo internacional." required maxlength="25" /></div><div class="field full"><label for="service">¿Por dónde te gustaría empezar? <span aria-hidden="true">*</span></label><select id="service" name="service" required><option value="" disabled selected>Selecciona una opción</option>{services.map(s => <option value={s.id}>{s.title}</option>)}<option value="orientarme">Todavía no lo sé, quiero orientación</option></select></div><div class="field"><label for="date">Día que prefieres <span class="optional">(opcional)</span></label><input id="date" name="preferredDate" type="date" aria-describedby="date-help" /></div><div class="field"><label for="time">Momento del día</label><select id="time" name="preferredTime"><option value="sin-preferencia">Sin preferencia</option><option value="manana">Mañana</option><option value="tarde">Tarde</option></select></div></div>
           <p id="date-help" class="field-help">Hora de Colombia. La fecha está sujeta a confirmación.</p>
           <div class="honeypot" aria-hidden="true"><label for="website">Deja este campo vacío</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
           <label class="consent"><input type="checkbox" name="consent" required /><span>Acepto que Regenerate utilice estos datos para contactarme y gestionar mi solicitud. <a href="#privacidad">Ver información de privacidad.</a></span></label>
@@ -119,7 +145,7 @@ const year = new Date().getFullYear();
           <noscript><p>Activa JavaScript para validar y preparar tu solicitud de consulta.</p></noscript>
         </form></div></section>
     </main>
-    <footer class="footer"><div class="wrap"><div class="footer-top"><a href="#" aria-label="Regenerate, volver al inicio"><img src="/images/logo-white.webp" alt="Regenerate" width="126" height="67" loading="lazy" /></a><p>Conocerte mejor.<br /><span>Cuidarte con intención.</span></p><a href="#consulta" class="text-link">Empecemos <Icon name="diagonal" size={22} /></a></div><div class="footer-bottom"><span>© {year} Regenerate Colombia</span><nav aria-label="Enlaces del pie de página"><a href="#esther">Esther Gómez</a><a href="https://epixlife.com/" target="_blank" rel="noopener noreferrer">Conoce Epixlife <span aria-hidden="true">↗</span></a><a href="#privacidad">Privacidad</a><button id="motion-toggle" aria-pressed="false">Pausar animaciones</button></nav></div><details id="privacidad" class="privacy-details"><summary>Información sobre tus datos de contacto</summary><p>Este formulario solicita tu nombre, correo, teléfono y preferencias de consulta para gestionar el contacto con Regenerate Colombia. No solicita datos clínicos ni información sobre enfermedades. En esta versión de demostración, si el canal de recepción aún no está habilitado, tus datos no se envían ni se guardan y no se reserva ninguna cita. Antes de habilitar la recepción, se publicarán aquí el responsable del tratamiento, su canal de contacto, los plazos de conservación y el procedimiento para ejercer tus derechos. No usamos analítica ni cookies de publicidad.</p></details><p class="footer-disclaimer">El acompañamiento de Esther Gómez es de bienestar y no sustituye atención médica. Los informes Epixlife no están destinados a diagnosticar, tratar, curar ni prevenir enfermedades. Imágenes ambientales creadas para ilustrar hábitos y bienestar.</p></div></footer>
+    <footer class="footer"><div class="wrap"><div class="footer-top"><a href="#" aria-label="Regenerate, volver al inicio"><img src="/images/logo-white.webp" alt="Regenerate" width="126" height="67" loading="lazy" /></a><p>Conocerte mejor.<br /><span>Cuidarte con intención.</span></p><a href="#consulta" class="text-link">Empecemos <Icon name="diagonal" size={22} /></a></div><div class="footer-bottom"><span>© {year} Regenerate Colombia</span><nav aria-label="Enlaces del pie de página"><a href="#esther">Esther Gómez</a><a href="https://epixlife.com/" target="_blank" rel="noopener noreferrer">Conoce Epixlife <span aria-hidden="true">↗</span></a><a href="#privacidad">Privacidad</a><button id="motion-toggle" aria-pressed="false">Pausar animaciones</button></nav></div><details id="privacidad" class="privacy-details"><summary>Información sobre tus datos de contacto</summary><p>Este formulario solicita tu nombre, correo, teléfono y preferencias de consulta para gestionar el contacto con Regenerate Colombia. No solicita datos clínicos ni información sobre enfermedades. {bookingEndpoint ? <>Responsable del tratamiento y contacto para consultar, corregir o eliminar tus datos y retirar tu autorización: {controller}, <a href={'mailto:' + contact}>{contact}</a>. {netlify && "Usamos Netlify Forms para recibir y gestionar tus datos de contacto."} Conservamos tu solicitud durante {days} días y luego la eliminamos.</> : 'En esta demostración el formulario no envía ni guarda tus datos.'} {calUrl && <>Si abres la agenda, Cal.com procesará la reserva según su <a href="https://cal.com/privacy">política de privacidad</a>.</>}</p></details><p class="footer-disclaimer">El acompañamiento de Esther Gómez es de bienestar y no sustituye atención médica. Los informes Epixlife no están destinados a diagnosticar, tratar, curar ni prevenir enfermedades. Imágenes ambientales creadas para ilustrar hábitos y bienestar.</p></div></footer>
     <script src="../scripts/main.ts"></script>
   </body>
 </html>

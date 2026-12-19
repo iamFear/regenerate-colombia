@@ -1,17 +1,18 @@
-# Validación de la landing
+# Validación del 19 de diciembre de 2026
 
-Medición local de la compilación de producción con Lighthouse 13.4.1.
+Medición con Lighthouse 13.4.1 y Chrome contra [la web publicada en Netlify](https://regenerate-colombia.netlify.app/).
 
 | Perfil | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
 | --- | --- | --- | --- | --- |
-| Móvil | 99 | 100 | 100 | 100 |
-| Escritorio | 99 | 100 | 100 | 100 |
+| Móvil | 100 | 100 | 100 | 100 |
+| Escritorio | 100 | 100 | 100 | 100 |
 
-- Compilación Astro y comprobación de tipos completadas.
-- Diez pruebas Playwright aprobadas entre escritorio y móvil.
-- Imágenes, navegación, acordeones, carrusel, preferencias de movimiento y estados del formulario comprobados.
-- Sin desbordamiento horizontal en las vistas revisadas de 1440 y 390 píxeles.
-- Npm reportó cero vulnerabilidades tras actualizar las herramientas.
-- El formulario permanece en demostración: sin transmisión de datos, almacenamiento ni reserva de citas. Las respuestas de integración se comprobaron con mocks.
+La auditoría mide la carga inicial. Cal.com se descarga al abrir la agenda. Los informes HTML y JSON se generan en reports/ con npm run audit. GitHub Actions exige al menos 96 en cada columna de ambos perfiles. La auditoría se ejecutó desde el Mac, sin ejecutar el flujo remoto de GitHub.
 
-Los informes completos están en reports/lighthouse-mobile.html y reports/lighthouse-desktop.html, generados mediante npm run audit. Las métricas reflejan esta ejecución local y deben repetirse en el alojamiento final.
+Pasaron 18 pruebas de navegador y 4 de servidor. Chrome envió solicitudes ficticias a una instancia privada con SQLite temporal. Se verificaron la persistencia tras reiniciar, la eliminación por antigüedad y el rechazo de datos inválidos. El servidor de prueba no envió correos.
+
+La comprobación manual de la agenda integrada mostró el evento de Esther, Cal Video, la duración de 30 minutos, la hora de Bogotá, la aprobación obligatoria y horarios seleccionables. No se completó una reserva real.
+
+En producción, el formulario devolvió HTTP 200. Netlify registró la prueba técnica en spam. Se confirmó la carga de Cal.com desde la web publicada.
+
+Se revisó la portada de Esther desde 320 hasta 1920 px. Sobre el fondo azul petróleo, el título blanco alcanza 13,69:1 y el texto cian 9,54:1. La pregunta del segundo bloque conserva el texto continuo y el retrato enlaza a la sección de Esther con el teclado.

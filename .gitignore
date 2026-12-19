@@ -8,3 +8,10 @@ dist/
 test-results/
 playwright-report/
 reports/
+*.sqlite
+*.sqlite-*
+
+.netlify/
+dist-netlify/
+
+Regenerate Obsidian/.obsidian/

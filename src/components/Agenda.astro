@@ -1,0 +1,72 @@
+---
+import Icon from './Icon.astro';
+const { calUrl, local } = Astro.props;
+---
+{calUrl ? (
+  <div class="agenda">
+    <button class="button button-dark" type="button" id="open-calendar" aria-haspopup="dialog">
+      Ver horarios de Esther <Icon name="diagonal" />
+    </button>
+    <p>Videollamada de 30 minutos. Elige una hora en Cal.com y espera la confirmación por correo. No necesitas llenar este formulario.</p>
+    <noscript><a href={calUrl}>Consultar la agenda en Cal.com</a></noscript>
+    <dialog aria-label="Agenda de Esther Gómez" id="calendar-dialog">
+      <div class="calendar-bar">
+        <a href={calUrl} target="_blank" rel="noopener noreferrer">Abrir en Cal.com ↗</a>
+        <button type="button" id="close-calendar">Cerrar ×</button>
+      </div>
+      <div id="cal-booker" data-link={new URL(calUrl).pathname.slice(1)}>
+        <p role="status">Cargando horarios… Si tardan en aparecer, abre Cal.com con el enlace de arriba.</p>
+      </div>
+    </dialog>
+  </div>
+) : local && (
+  <div class="agenda" id="local-calendar" hidden>
+    <label for="slot">Reserva directa · Hora de Colombia</label>
+    <select id="slot" name="slot" form="booking-form"><option value="">Prefiero que me contacten</option></select>
+    <p>Elige una hora y completa tus datos para reservar.</p>
+  </div>
+)}
+<style>
+  .agenda { margin-top: 28px; max-width: 390px; }
+  .agenda p { font-size: 14px; margin-top: 12px; }
+  select { display: block; width: 100%; color: var(--ink); background: white; border: 1px solid var(--muted); border-radius: 8px; padding: 14px; margin-top: 10px; }
+  dialog { width: min(1060px, 96vw); height: min(830px, 94dvh); border: 0; padding: 0; border-radius: 16px; color: var(--ink); }
+  dialog::backdrop { background: rgb(7 35 38 / 65%); }
+  .calendar-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; height: 60px; }
+  .calendar-bar a { text-decoration: underline; }
+  .calendar-bar button { background: none; border: 0; padding: 12px; }
+  #cal-booker { overflow: auto; width: 100%; height: calc(100% - 64px); }
+  #cal-booker p { padding: 24px; }
+</style>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#calendar-dialog');
+  const booker = document.querySelector<HTMLElement>('#cal-booker');
+  document.querySelector('#open-calendar')?.addEventListener('click', () => {
+    dialog?.showModal();
+    if (!booker || booker.dataset.loaded) return;
+    booker.dataset.loaded = 'true';
+    const script = document.createElement('script');
+    script.src = 'https://app.cal.com/embed/embed.js';
+    // Cal reads both command queues during script initialization.
+    const namespace = 'consulta-esther';
+    const commands: unknown[][] = [];
+    const api = Object.assign((...args: unknown[]) => commands.push(args), { q: commands });
+    const queue: unknown[][] = [];
+    const cal = Object.assign((...args: unknown[]) => queue.push(args), {
+      q: queue, ns: { [namespace]: api }, loaded: true, config: { forwardQueryParams: false },
+    });
+    Object.assign(window, { Cal: cal });
+    api('init', namespace, { origin: 'https://app.cal.com' });
+    cal('initNamespace', namespace);
+    api('inline', {
+      elementOrSelector: '#cal-booker',
+      calLink: booker.dataset.link,
+      config: { layout: 'month_view', useSlotsViewOnSmallScreen: 'true' },
+    });
+    api('ui', { theme: 'light', layout: 'month_view', hideEventTypeDetails: false });
+    script.onload = () => booker.querySelector('p')?.remove();
+    script.onerror = () => { delete booker.dataset.loaded; script.remove(); };
+    document.head.append(script);
+  });
+  document.querySelector('#close-calendar')?.addEventListener('click', () => dialog?.close());
+</script>

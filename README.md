@@ -2,18 +2,26 @@
 
 Landing en español construida con Astro, TypeScript, CSS y GSAP/ScrollTrigger. HTML estático, tipografía Outfit alojada localmente, fotografías generadas y optimizadas en WebP, y logos originales de Regenerate.
 
+## Producción en Netlify
+
+[Web pública](https://regenerate-colombia.netlify.app/) · [Formularios](https://app.netlify.com/projects/regenerate-colombia/forms) · [Despliegues](https://app.netlify.com/projects/regenerate-colombia/deploys)
+
+La publicación es manual. El proyecto en Netlify pertenece al equipo Astodev. Tras comprobar la cuenta y el proyecto con `netlify status`, ejecuta `npm run build:netlify` y `netlify deploy --prod --no-build --dir=dist-netlify`. La configuración local de enlace se excluye de Git. Conserva activada la detección de formularios y comprueba el formulario `consulta` después de publicar.
+
+Netlify Forms recibe los contactos y Cal.com gestiona la agenda. Revisa también la bandeja de spam. SQLite se usa solo para desarrollo local. El sitio público funciona con el Mac apagado.
+
 ## Desarrollo
 
-Requiere Node 22.19 o superior (recomendado Node 24) y npm.
+Usa Node 24 y npm para ejecutar la web con registro persistente.
 
 ```sh
 npm ci
 npm run dev
 npm run build
-npm run preview -- --port 4322
+npm start
 ```
 
-Astro muestra el puerto efectivo en la terminal. `dist/` contiene la web lista para alojar en cualquier servidor estático. No utiliza Sites.
+Antes de compilar por primera vez, copia `.env.example` a `.env` si todavía no existe. El servidor con API abre en http://127.0.0.1:4322. El modo de desarrollo de Astro y la vista previa estática por sí solos no incluyen la API.
 
 ## Edición
 
@@ -27,37 +35,19 @@ Astro muestra el puerto efectivo en la terminal. `dist/` contiene la web lista p
 
 Los precios son ejemplos solicitados para el diseño, no tarifas verificadas. Modifica `src/data/site.ts` antes del lanzamiento.
 
-## Conectar el formulario
+## Agenda y registro
 
-Por decisión del propietario, la conexión queda pendiente. Sin `PUBLIC_BOOKING_ENDPOINT`, el formulario valida los datos y muestra una demostración: **no transmite ni guarda datos ni reserva citas**.
+[Consulta con Esther Gómez](https://cal.com/daniel-burgoa-bicdjk/consulta-esther) abre Cal Video por 30 minutos y requiere aprobación de Daniel. Cal.com administra su propia disponibilidad, las solicitudes de reserva y los correos. El calendario se carga al abrir el diálogo. No se transfieren a Cal.com los datos introducidos en el formulario.
 
-1. Copia `.env.example` a `.env`.
-2. Define `PUBLIC_BOOKING_ENDPOINT` con un endpoint HTTPS propio y `SITE_URL` con el dominio real.
-3. El endpoint debe recibir JSON y devolver `2xx` solo después de aceptar la solicitud. Debe validar nuevamente, limitar abusos, gestionar el consentimiento y permitir CORS si está en otro dominio.
-4. Completa la información de privacidad: responsable, contacto, retención y derechos. El texto actual explica la demostración.
-5. Reconstruye con `npm run build` y prueba con una solicitud autorizada.
-
-Payload: `name`, `email`, `phone`, `service`, `preferredDate` (opcional), `preferredTime`, `consent`, `timezone` (`America/Bogota`). Los nombres de servicio están en `src/data/site.ts`. Nunca pongas claves privadas en variables `PUBLIC_`.
-
-La fecha es una preferencia. El sitio no verifica disponibilidad y no confirma una reserva; eso corresponde a la integración de agenda. El estado de error conserva los datos escritos. Las pruebas simulan respuestas sin enviar mensajes reales.
+Para la configuración local y la política de conservación consulta [la guía de registro](docs/registro.md). La compilación local sin `PUBLIC_BOOKING_ENDPOINT` mantiene el modo de demostración.
 
 ## Verificación
 
-```sh
-npm run check
-npm test
-npm run audit
-```
+Tras compilar, ejecuta `npm test` y `npm run test:server`. Playwright usa Chrome y un servidor aislado en el puerto 4373 con una base temporal. Para medir rendimiento deja `npm start` activo y ejecuta `npm run audit` en otra terminal. Puedes cambiar el destino con `AUDIT_URL` o el navegador con `CHROME_PATH`.
 
-Playwright usa Chrome instalado y comprueba escritorio y móvil: contenido, imágenes, desbordamiento, acordeón, carrusel, menú, movimiento reducido y formulario. `npm test` usa el puerto 4321 y puede reutilizar un servidor local.
+GitHub Actions ejecuta el control en los pull requests, al actualizar main y manualmente. Cada una de las ocho puntuaciones debe superar 95. Los informes HTML y JSON quedan en `reports/` o como artefactos en GitHub durante 14 días.
 
-Para Lighthouse, inicia la versión compilada y pasa su puerto si no es 4322:
-
-```sh
-AUDIT_URL=http://127.0.0.1:4322 npm run audit
-```
-
-En equipos donde Chrome no se detecta, define `CHROME_PATH`. Los informes HTML/JSON se guardan en `reports/`. Las puntuaciones varían con el equipo, la versión de Chrome y el alojamiento; no representan una garantía en producción.
+Consulta los [cinco referentes y las decisiones de diseño](docs/diseno.md).
 
 ## Criterios de contenido y diseño
 
