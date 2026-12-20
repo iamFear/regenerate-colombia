@@ -77,13 +77,37 @@ panels.forEach((panel, i) => {
 
 const slides = [...document.querySelectorAll<HTMLElement>('.carousel-slide')];
 let slideIndex = 0;
-document.querySelectorAll<HTMLButtonElement>('[data-carousel]').forEach(button => button.addEventListener('click', () => {
-  slideIndex = (slideIndex + (button.dataset.carousel === 'next' ? 1 : -1) + slides.length) % slides.length;
+const carouselSection = document.querySelector<HTMLElement>('.expectations');
+const carouselDelay = 5000;
+let carouselTimer = 0;
+let carouselHover = false;
+const showSlide = (step: number) => {
+  slideIndex = (slideIndex + step + slides.length) % slides.length;
   slides.forEach((slide, i) => { slide.hidden = i !== slideIndex; });
   const status = document.querySelector('#carousel-status');
   if (status) status.textContent = `${slideIndex + 1} / ${slides.length}`;
   if (!motionPaused) slides[slideIndex].animate([{ transform: 'translateY(10px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'ease-out' });
+};
+const restartCarousel = () => {
+  window.clearInterval(carouselTimer);
+  carouselSection?.classList.remove('is-playing');
+  if (motionPaused || carouselHover || document.hidden) return;
+  void carouselSection?.offsetWidth;
+  carouselSection?.classList.add('is-playing');
+  carouselTimer = window.setInterval(() => showSlide(1), carouselDelay);
+};
+document.querySelectorAll<HTMLButtonElement>('[data-carousel]').forEach(button => button.addEventListener('click', () => {
+  showSlide(button.dataset.carousel === 'next' ? 1 : -1);
+  restartCarousel();
 }));
+carouselSection?.addEventListener('mouseenter', () => { carouselHover = true; restartCarousel(); });
+carouselSection?.addEventListener('mouseleave', () => { carouselHover = false; restartCarousel(); });
+carouselSection?.addEventListener('focusin', () => { carouselHover = true; restartCarousel(); });
+carouselSection?.addEventListener('focusout', () => { carouselHover = false; restartCarousel(); });
+document.addEventListener('visibilitychange', restartCarousel);
+motionButton?.addEventListener('click', restartCarousel);
+reducedMotion.addEventListener('change', restartCarousel);
+restartCarousel();
 
 document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach(link => link.addEventListener('click', () => {
   const select = document.querySelector<HTMLSelectElement>('#service');

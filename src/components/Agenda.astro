@@ -3,11 +3,18 @@ import Icon from './Icon.astro';
 const { calUrl, local } = Astro.props;
 ---
 {calUrl ? (
-  <div class="agenda">
-    <button class="button button-dark" type="button" id="open-calendar" aria-haspopup="dialog">
-      Ver horarios de Esther <Icon name="diagonal" />
+  <div class="agenda agenda-card">
+    <span class="agenda-badge">Reserva en línea</span>
+    <h3>Agenda tu consulta con Esther</h3>
+    <ul class="agenda-points">
+      <li><Icon name="check" size={20} />Videollamada de 30 minutos</li>
+      <li><Icon name="check" size={20} />Elige día y hora en un minuto</li>
+      <li><Icon name="check" size={20} />Confirmación por correo</li>
+    </ul>
+    <button class="button" type="button" id="open-calendar" aria-haspopup="dialog">
+      Ver horarios y agendar <Icon name="diagonal" />
     </button>
-    <p>Videollamada de 30 minutos. Elige una hora en Cal.com y espera la confirmación por correo. No necesitas llenar este formulario.</p>
+    <p>No necesitas llenar el formulario: la reserva se hace en Cal.com.</p>
     <noscript><a href={calUrl}>Consultar la agenda en Cal.com</a></noscript>
     <dialog aria-label="Agenda de Esther Gómez" id="calendar-dialog">
       <div class="calendar-bar">
@@ -27,8 +34,17 @@ const { calUrl, local } = Astro.props;
   </div>
 )}
 <style>
-  .agenda { margin-top: 28px; max-width: 390px; }
-  .agenda p { font-size: 14px; margin-top: 12px; }
+  .agenda { margin-top: 28px; max-width: 480px; }
+  .agenda p { font-size: 16px; margin-top: 14px; }
+  .agenda-card { padding: 32px; border-radius: 24px; background: var(--ink); color: #fff; box-shadow: 0 22px 50px #0b323b30; }
+  .agenda-card p { color: #d6e6e6; margin-top: 16px; font-size: 15px; }
+  .agenda-badge { display: inline-block; padding: 6px 14px; border-radius: 100px; background: #90e5ee; color: var(--ink); font-size: 14px; font-weight: 570; }
+  .agenda-card h3 { margin-top: 18px; font-size: 32px; color: #fff; }
+  .agenda-points { list-style: none; margin: 22px 0 28px; padding: 0; display: grid; gap: 12px; font-size: 18px; }
+  .agenda-points li { display: flex; align-items: center; gap: 12px; }
+  .agenda-points svg { color: #90e5ee; }
+  .agenda-card .button { width: 100%; min-height: 66px; font-size: 20px; font-weight: 600; background: #90e5ee; color: var(--ink); border-color: transparent; }
+  .agenda-card .button:hover { background: #fff; }
   select { display: block; width: 100%; color: var(--ink); background: white; border: 1px solid var(--muted); border-radius: 8px; padding: 14px; margin-top: 10px; }
   dialog { width: min(1060px, 96vw); height: min(830px, 94dvh); border: 0; padding: 0; border-radius: 16px; color: var(--ink); }
   dialog::backdrop { background: rgb(7 35 38 / 65%); }
