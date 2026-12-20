@@ -10,7 +10,6 @@ export function start() {
   });
   const motionMedia = gsap.matchMedia();
   motionMedia.add('(min-width: 1000px)', () => {
-    ScrollTrigger.create({ trigger: '.process-intro', start: 'top 90px', endTrigger: '.process-steps', end: 'bottom bottom-=40px', pin: true, pinSpacing: false, invalidateOnRefresh: true });
     const photo = document.querySelector('.scale-image');
     if (photo) {
       gsap.fromTo(photo, { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.habit-visual', start: 'top bottom', end: 'top 22%', scrub: 1 } });
