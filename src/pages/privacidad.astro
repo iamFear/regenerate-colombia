@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
-import { brand, legal, show } from '../data/legal';
+import { brand, legal, show, phoneDisplay } from '../data/legal';
 const mail = show(legal.email, 'correo');
 ---
 <LegalLayout title="Política de tratamiento de datos personales" description="Cómo Regenerate Colombia recolecta, usa y protege tus datos personales, y cómo ejercer tus derechos como titular (Ley 1581 de 2012).">
@@ -11,10 +11,10 @@ const mail = show(legal.email, 'correo');
   <h2>1. Responsable del tratamiento</h2>
   <ul>
     <li><strong>Responsable:</strong> {show(legal.name, 'nombre')} (marca comercial {brand}).</li>
-    <li><strong>Identificación:</strong> {show(legal.id, 'cédula o NIT')}.</li>
-    <li><strong>Domicilio:</strong> {show(legal.address, 'dirección y ciudad')}, Colombia.</li>
+    {legal.id && <li><strong>Identificación:</strong> {legal.id}.</li>}
+    {legal.address && <li><strong>Domicilio:</strong> {legal.address}, Colombia.</li>}
     <li><strong>Correo electrónico:</strong> <a href={`mailto:${mail}`}>{mail}</a>.</li>
-    <li><strong>Teléfono:</strong> {show(legal.phone, 'teléfono')}.</li>
+    <li><strong>Teléfono:</strong> {phoneDisplay}.</li>
   </ul>
 
   <h2>2. Datos que tratamos</h2>

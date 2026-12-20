@@ -5,7 +5,8 @@ import '../styles/global.css';
 import Agenda from '../components/Agenda.astro';
 import Icon from '../components/Icon.astro';
 import { services, money, faqs } from '../data/site';
-import { brand, legal, show } from '../data/legal';
+import { brand, legal, phoneDisplay, whatsappNumber } from '../data/legal';
+import Whatsapp from '../components/Whatsapp.astro';
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const bookingEndpoint = import.meta.env.PUBLIC_BOOKING_ENDPOINT?.trim() || '';
 const netlify = bookingEndpoint === 'netlify';
@@ -143,7 +144,8 @@ const year = new Date().getFullYear();
           <noscript><p>Activa JavaScript para validar y preparar tu solicitud de consulta.</p></noscript>
         </form></div></section>
     </main>
-    <footer class="footer"><div class="wrap"><div class="footer-top"><a href="#" aria-label="Regenerate, volver al inicio"><img src="/images/logo-white.webp" alt="Regenerate" width="126" height="67" loading="lazy" /></a><p>Conocerte mejor.<br /><span>Cuidarte con intención.</span></p><a href="#consulta" class="text-link">Empecemos <Icon name="diagonal" size={22} /></a></div><div class="footer-bottom"><span>© {year} {brand}</span><nav aria-label="Enlaces del pie de página"><a href="#esther">Esther Gómez</a><a href="https://epixlife.com/" target="_blank" rel="noopener noreferrer">Conoce Epixlife <span aria-hidden="true">↗</span></a><a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a><a href="/cookies">Cookies</a><button id="motion-toggle" aria-pressed="false">Pausar animaciones</button></nav></div><address class="footer-legal">{show(legal.name, 'nombre')} · {show(legal.id, 'cédula o NIT')} · {show(legal.address, 'dirección y ciudad')} · <a href={`mailto:${show(legal.email, 'correo')}`}>{show(legal.email, 'correo')}</a> · {show(legal.phone, 'teléfono')}</address><p class="footer-disclaimer">{brand} es distribuidor de los informes Epixlife. El acompañamiento de Esther Gómez es de bienestar y no sustituye atención médica. Los informes Epixlife no están destinados a diagnosticar, tratar, curar ni prevenir enfermedades. Imágenes ambientales creadas para ilustrar hábitos y bienestar.</p></div></footer>
+    <footer class="footer"><div class="wrap"><div class="footer-top"><a href="#" aria-label="Regenerate, volver al inicio"><img src="/images/logo-white.webp" alt="Regenerate" width="126" height="67" loading="lazy" /></a><p>Conocerte mejor.<br /><span>Cuidarte con intención.</span></p><a href="#consulta" class="text-link">Empecemos <Icon name="diagonal" size={22} /></a></div><div class="footer-bottom"><span>© {year} {brand}</span><nav aria-label="Enlaces del pie de página"><a href="#esther">Esther Gómez</a><a href="https://epixlife.com/" target="_blank" rel="noopener noreferrer">Conoce Epixlife <span aria-hidden="true">↗</span></a><a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a><a href="/cookies">Cookies</a><button id="motion-toggle" aria-pressed="false">Pausar animaciones</button></nav></div><address class="footer-legal">{legal.name}{legal.id && <> · {legal.id}</>}{legal.address && <> · {legal.address}</>} · <a href={`mailto:${legal.email}`}>{legal.email}</a> · <a href={`tel:+${whatsappNumber}`}>{phoneDisplay}</a></address><p class="footer-disclaimer">{brand} es distribuidor de los informes Epixlife. El acompañamiento de Esther Gómez es de bienestar y no sustituye atención médica. Los informes Epixlife no están destinados a diagnosticar, tratar, curar ni prevenir enfermedades. Imágenes ambientales creadas para ilustrar hábitos y bienestar.</p></div></footer>
+    <Whatsapp />
     <script src="../scripts/main.ts"></script>
   </body>
 </html>

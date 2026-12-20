@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
-import { brand, legal, show } from '../data/legal';
+import { brand, legal, show, phoneDisplay } from '../data/legal';
 const mail = show(legal.email, 'correo');
 ---
 <LegalLayout title="Términos y condiciones" description="Condiciones de uso del sitio y de contratación de los servicios de Regenerate Colombia, incluidos precios, derecho de retracto y atención de reclamos.">
@@ -11,9 +11,9 @@ const mail = show(legal.email, 'correo');
   <h2>1. Quién ofrece los servicios</h2>
   <ul>
     <li><strong>Proveedor:</strong> {show(legal.name, 'nombre')}, que opera la marca {brand}.</li>
-    <li><strong>Identificación:</strong> {show(legal.id, 'cédula o NIT')}.</li>
-    <li><strong>Domicilio:</strong> {show(legal.address, 'dirección y ciudad')}, Colombia.</li>
-    <li><strong>Contacto:</strong> <a href={`mailto:${mail}`}>{mail}</a> · {show(legal.phone, 'teléfono')}.</li>
+    {legal.id && <li><strong>Identificación:</strong> {legal.id}.</li>}
+    {legal.address && <li><strong>Domicilio:</strong> {legal.address}, Colombia.</li>}
+    <li><strong>Contacto:</strong> <a href={`mailto:${mail}`}>{mail}</a> · {phoneDisplay}.</li>
   </ul>
   <p>Al usar este sitio o solicitar un servicio aceptas estos términos. Si no estás de acuerdo, no lo uses.</p>
 

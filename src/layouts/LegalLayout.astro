@@ -2,7 +2,8 @@
 import '@fontsource-variable/outfit';
 import '../../styles/brand.css';
 import '../styles/global.css';
-import { brand, legal, show } from '../data/legal';
+import { brand, legal, phoneDisplay } from '../data/legal';
+import Whatsapp from '../components/Whatsapp.astro';
 const { title, description } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 ---
@@ -35,8 +36,9 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
         <nav class="legal-links" aria-label="Información legal">
           <a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a><a href="/cookies">Cookies</a>
         </nav>
-        <p class="footer-disclaimer">{brand} · {show(legal.name, 'nombre')} · {show(legal.id, 'cédula o NIT')} · {show(legal.address, 'dirección')} · {show(legal.email, 'correo')}</p>
+        <p class="footer-disclaimer">{[brand, legal.name, legal.id, legal.address, legal.email, phoneDisplay].filter(Boolean).join(' · ')}</p>
       </div>
     </footer>
+    <Whatsapp />
   </body>
 </html>

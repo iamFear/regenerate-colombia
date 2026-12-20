@@ -39,7 +39,7 @@ Los precios son ejemplos solicitados para el diseño, no tarifas verificadas. Mo
 
 [Consulta con Esther Gómez](https://cal.com/daniel-burgoa-bicdjk/consulta-esther) abre Cal Video por 30 minutos y requiere aprobación de Daniel. Cal.com administra su propia disponibilidad, las solicitudes de reserva y los correos. El calendario se carga al abrir el diálogo. No se transfieren a Cal.com los datos introducidos en el formulario.
 
-Para la configuración local y la política de conservación consulta [la guía de registro](docs/registro.md). Sin `PUBLIC_BOOKING_ENDPOINT` el formulario informa que no pudo enviar la solicitud y no guarda nada. Una publicación en Netlify con `CONTEXT=production` falla si falta ese endpoint o los datos legales (`PUBLIC_PRIVACY_CONTROLLER`, `PUBLIC_LEGAL_ID`, `PUBLIC_LEGAL_ADDRESS`, `PUBLIC_LEGAL_PHONE`, `PUBLIC_PRIVACY_CONTACT`), porque las páginas `/privacidad`, `/terminos` y `/cookies` deben identificar al responsable.
+Para la configuración local y la política de conservación consulta [la guía de registro](docs/registro.md). Sin `PUBLIC_BOOKING_ENDPOINT` el formulario informa que no pudo enviar la solicitud y no guarda nada. Una publicación en Netlify con `CONTEXT=production` falla si falta ese endpoint o los datos de contacto (`PUBLIC_PRIVACY_CONTROLLER`, `PUBLIC_LEGAL_PHONE`, `PUBLIC_PRIVACY_CONTACT`; `PUBLIC_LEGAL_ID` y `PUBLIC_LEGAL_ADDRESS` son opcionales), porque las páginas `/privacidad`, `/terminos` y `/cookies` deben identificar al responsable.
 
 ## Verificación
 

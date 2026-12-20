@@ -473,3 +473,9 @@ html.motion-paused { scroll-behavior: auto; }
 
 .footer-legal { font-style: normal; margin-top: 22px; font-size: 14px; color: #c3d6d5; line-height: 1.6; }
 .footer-legal a { color: #fff; text-decoration: underline; }
+
+.whatsapp-fab { position: fixed; z-index: 60; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 22px 0 16px; border-radius: 100px; background: #1fa855; color: #fff; font-size: 17px; font-weight: 600; box-shadow: 0 10px 28px #0b323b55; transition: transform .25s, background .25s; }
+.whatsapp-fab:hover { background: #178a45; transform: translateY(-3px); }
+.whatsapp-fab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px #0b323b; }
+@media (max-width: 540px) { .whatsapp-fab { padding: 0; width: 60px; justify-content: center; } .whatsapp-fab span { display: none; } }
+@media print { .whatsapp-fab { display: none !important; } }
