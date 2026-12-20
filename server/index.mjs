@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer as httpServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { homedir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -23,8 +24,14 @@ async function servePage(path, req, res) {
     return res.writeHead(404).end();
   }
   try {
-    const data = await readFile(join(dist, file));
+    let data = await readFile(join(dist, file));
+    const headers = {};
+    // Compresión para texto (Netlify ya la aplica en producción; aquí cubre servidor propio y CI).
+    if (/^(text\/|application\/(javascript|xml))|svg/.test(type) && /\bgzip\b/.test(req.headers['accept-encoding'] || '') && data.length > 1024) {
+      data = gzipSync(data); headers['Content-Encoding'] = 'gzip'; headers.Vary = 'Accept-Encoding';
+    }
     res.writeHead(200, {
+      ...headers,
       'Content-Type': type, 'Content-Length': data.length,
       'Cache-Control': file.startsWith('/_astro/') ? 'public, max-age=31536000, immutable' : 'no-cache',
     }).end(req.method === 'HEAD' ? undefined : data);
