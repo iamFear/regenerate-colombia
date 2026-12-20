@@ -14,7 +14,7 @@ const { calUrl, local } = Astro.props;
     <button class="button" type="button" id="open-calendar" aria-haspopup="dialog">
       Ver horarios y agendar <Icon name="diagonal" />
     </button>
-    <p>No necesitas llenar el formulario: la reserva se hace en Cal.com.</p>
+    <p>No necesitas llenar el formulario: la reserva se hace en Cal.com. Al abrir la agenda se carga ese servicio de terceros; consulta la <a href="/privacidad">política de privacidad</a> y la de <a href="/cookies">cookies</a>.</p>
     <noscript><a href={calUrl}>Consultar la agenda en Cal.com</a></noscript>
     <dialog aria-label="Agenda de Esther Gómez" id="calendar-dialog">
       <div class="calendar-bar">
@@ -45,6 +45,7 @@ const { calUrl, local } = Astro.props;
   .agenda-points svg { color: #90e5ee; }
   .agenda-card .button { width: 100%; min-height: 66px; font-size: 20px; font-weight: 600; background: #90e5ee; color: var(--ink); border-color: transparent; }
   .agenda-card .button:hover { background: #fff; }
+  .agenda-card p a { color: #fff; text-decoration: underline; }
   select { display: block; width: 100%; color: var(--ink); background: white; border: 1px solid var(--muted); border-radius: 8px; padding: 14px; margin-top: 10px; }
   dialog { width: min(1060px, 96vw); height: min(830px, 94dvh); border: 0; padding: 0; border-radius: 16px; color: var(--ink); }
   dialog::backdrop { background: rgb(7 35 38 / 65%); }

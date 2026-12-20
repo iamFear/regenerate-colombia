@@ -7,6 +7,10 @@
   PUBLIC_PRIVACY_CONTROLLER = "Esther Gómez"
   PUBLIC_PRIVACY_CONTACT = "estherbgg2000@yahoo.com"
   PUBLIC_RETENTION_DAYS = "30"
+  # Datos legales obligatorios en producción (cédula/NIT, dirección con ciudad, teléfono):
+  # PUBLIC_LEGAL_ID = ""
+  # PUBLIC_LEGAL_ADDRESS = ""
+  # PUBLIC_LEGAL_PHONE = ""
   PUBLIC_CAL_URL = "https://cal.com/daniel-burgoa-bicdjk/consulta-esther"
 
 [[headers]]

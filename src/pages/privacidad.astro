@@ -1,0 +1,91 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { brand, legal, show } from '../data/legal';
+const mail = show(legal.email, 'correo');
+---
+<LegalLayout title="Política de tratamiento de datos personales" description="Cómo Regenerate Colombia recolecta, usa y protege tus datos personales, y cómo ejercer tus derechos como titular (Ley 1581 de 2012).">
+  <div class="legal-summary">
+    <p><strong>Aviso de privacidad.</strong> Usamos tu nombre, correo, WhatsApp y preferencias solo para responder tu solicitud, agendar tu consulta y, si decides continuar, coordinar el servicio. No solicitamos datos de salud en el formulario. Tus datos se tratan conforme a la Ley 1581 de 2012 y al Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015). Puedes conocer, actualizar, rectificar o suprimir tus datos, o revocar tu autorización, escribiendo a <a href={`mailto:${mail}`}>{mail}</a>.</p>
+  </div>
+
+  <h2>1. Responsable del tratamiento</h2>
+  <ul>
+    <li><strong>Responsable:</strong> {show(legal.name, 'nombre')} (marca comercial {brand}).</li>
+    <li><strong>Identificación:</strong> {show(legal.id, 'cédula o NIT')}.</li>
+    <li><strong>Domicilio:</strong> {show(legal.address, 'dirección y ciudad')}, Colombia.</li>
+    <li><strong>Correo electrónico:</strong> <a href={`mailto:${mail}`}>{mail}</a>.</li>
+    <li><strong>Teléfono:</strong> {show(legal.phone, 'teléfono')}.</li>
+  </ul>
+
+  <h2>2. Datos que tratamos</h2>
+  <table class="legal-table">
+    <thead><tr><th>Dato</th><th>Cuándo</th><th>Cómo lo obtenemos</th></tr></thead>
+    <tbody>
+      <tr><td>Nombre, correo electrónico y WhatsApp</td><td>Al solicitar una consulta</td><td>Formulario de este sitio</td></tr>
+      <tr><td>Servicio de interés y preferencia de día y momento del día</td><td>Al solicitar una consulta</td><td>Formulario de este sitio</td></tr>
+      <tr><td>Nombre, correo, horario elegido y notas que escribas</td><td>Al reservar en la agenda</td><td>Cal.com (ver sección 6)</td></tr>
+      <tr><td>Datos técnicos mínimos (dirección IP, navegador, fecha)</td><td>Al visitar el sitio</td><td>Registros del proveedor de alojamiento</td></tr>
+    </tbody>
+  </table>
+  <p>No pedimos datos de menores de edad ni información médica en el formulario. Te pedimos que no la incluyas.</p>
+
+  <h2>3. Datos sensibles</h2>
+  <p>Son sensibles los datos que afectan tu intimidad o cuyo uso indebido puede generar discriminación, entre ellos los relativos a la salud. Si contratas el informe Epixlife, el servicio implica una muestra de cabello y información sobre tus hábitos y bienestar, que pueden considerarse datos sensibles. Por eso:</p>
+  <ul>
+    <li>Responder preguntas sobre datos sensibles es <strong>siempre facultativo</strong>: nadie está obligado a autorizar su tratamiento.</li>
+    <li>Solo los trataremos con tu <strong>autorización previa, expresa e informada</strong>, que te pediremos por separado y por escrito antes de recibir la muestra o cualquier información de ese tipo.</li>
+    <li>Los usaremos únicamente para prestar el servicio que contrates.</li>
+  </ul>
+
+  <h2>4. Finalidades</h2>
+  <ol>
+    <li>Contactarte para responder tu solicitud y acordar la consulta.</li>
+    <li>Agendar, confirmar, reprogramar o cancelar citas.</li>
+    <li>Explicarte el servicio y, si decides continuar, coordinar la muestra, el informe Epixlife y su interpretación.</li>
+    <li>Atender consultas, peticiones, quejas y reclamos.</li>
+    <li>Cumplir obligaciones legales, contables y tributarias, y defender nuestros derechos.</li>
+  </ol>
+  <p>No enviaremos publicidad ni usaremos tus datos para fines distintos sin tu autorización previa y separada. Cualquier contacto comercial se hará de lunes a viernes de 7:00 a. m. a 7:00 p. m. y los sábados de 8:00 a. m. a 3:00 p. m., sin domingos ni festivos (Ley 2300 de 2023).</p>
+
+  <h2>5. Tus derechos como titular</h2>
+  <p>Conforme al artículo 8 de la Ley 1581 de 2012, tienes derecho a:</p>
+  <ul>
+    <li>Conocer, actualizar y rectificar tus datos.</li>
+    <li>Solicitar prueba de la autorización que nos diste.</li>
+    <li>Ser informado, previa solicitud, del uso que hemos dado a tus datos.</li>
+    <li>Presentar quejas ante la Superintendencia de Industria y Comercio (<a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer">www.sic.gov.co</a>) por infracciones a la ley, una vez agotado el trámite de consulta o reclamo ante nosotros.</li>
+    <li>Revocar la autorización y solicitar la supresión de tus datos cuando no se respeten los principios, derechos y garantías legales, o cuando no exista un deber legal o contractual de conservarlos.</li>
+    <li>Acceder de forma gratuita a tus datos personales.</li>
+  </ul>
+
+  <h2>6. Cómo ejercer tus derechos</h2>
+  <p>Escribe a <a href={`mailto:${mail}`}>{mail}</a> indicando tu nombre completo, un medio de contacto, qué quieres hacer (consulta, rectificación, supresión, revocatoria) y, si aplica, los documentos que lo respalden. Puedes actuar por ti mismo, por tu representante o por apoderado.</p>
+  <ul>
+    <li><strong>Consultas:</strong> las respondemos en máximo diez (10) días hábiles. Si no es posible, te avisaremos el motivo y la nueva fecha, que no superará cinco (5) días hábiles adicionales.</li>
+    <li><strong>Reclamos</strong> (corrección, actualización, supresión o incumplimiento): si falta información, te la pediremos dentro de los cinco (5) días siguientes. Pasados dos (2) meses sin respuesta se entiende desistido el reclamo. Lo resolveremos en máximo quince (15) días hábiles, prorrogables por ocho (8) días hábiles más con aviso previo.</li>
+  </ul>
+
+  <h2>7. Encargados, proveedores y transferencias</h2>
+  <p>Para operar este sitio y el servicio nos apoyamos en terceros que tratan datos por nuestra cuenta o con tu autorización. Algunos están fuera de Colombia, por lo que tus datos pueden ser transmitidos o transferidos a otros países. Al aceptar esta política autorizas expresamente esa transferencia, que se limita a lo necesario para estas finalidades.</p>
+  <table class="legal-table">
+    <thead><tr><th>Tercero</th><th>Para qué</th><th>Datos</th></tr></thead>
+    <tbody>
+      <tr><td>Netlify, Inc. (Estados Unidos)</td><td>Alojamiento del sitio y recepción del formulario</td><td>Datos del formulario y datos técnicos</td></tr>
+      <tr><td>Cal.com (agenda en línea)</td><td>Reserva de citas, solo si abres la agenda</td><td>Nombre, correo, horario y notas</td></tr>
+      <tr><td>Epixlife / Cell Wellbeing</td><td>Elaboración del informe, solo si contratas el test</td><td>Muestra de cabello y datos asociados al informe, con autorización separada</td></tr>
+    </tbody>
+  </table>
+  <p>No vendemos tus datos. Los terceros tratan los datos según sus propias políticas, que puedes consultar en sus sitios.</p>
+
+  <h2>8. Conservación</h2>
+  <p>Conservamos las solicitudes de consulta que no se convierten en un servicio durante {legal.retentionDays} días y luego las eliminamos. Los datos de quienes contratan se conservan mientras dure la relación y el tiempo que exijan las normas contables, tributarias y de protección al consumidor.</p>
+
+  <h2>9. Seguridad</h2>
+  <p>Aplicamos medidas razonables para proteger tus datos contra pérdida, acceso o uso no autorizado: conexión cifrada (HTTPS), acceso restringido a las solicitudes y eliminación periódica. Ningún sistema es infalible; si ocurre un incidente que afecte tus datos, lo gestionaremos conforme a la ley, incluida la notificación a la Superintendencia de Industria y Comercio cuando corresponda.</p>
+
+  <h2>10. Menores de edad</h2>
+  <p>Este sitio no está dirigido a menores de 18 años. No recolectamos intencionalmente datos de niños, niñas o adolescentes; si lo hiciéramos sin la autorización de su representante legal, los eliminaremos al saberlo.</p>
+
+  <h2>11. Vigencia y cambios</h2>
+  <p>Esta política rige desde la fecha indicada arriba. Si la modificamos de forma sustancial, publicaremos la nueva versión en esta página y, cuando la ley lo exija, te pediremos una nueva autorización. Las bases de datos se conservan mientras exista la finalidad que justifica su tratamiento.</p>
+</LegalLayout>

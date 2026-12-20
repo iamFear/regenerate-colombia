@@ -1,0 +1,81 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { brand, legal, show } from '../data/legal';
+const mail = show(legal.email, 'correo');
+---
+<LegalLayout title="Términos y condiciones" description="Condiciones de uso del sitio y de contratación de los servicios de Regenerate Colombia, incluidos precios, derecho de retracto y atención de reclamos.">
+  <div class="legal-summary">
+    <p><strong>En resumen:</strong> este sitio informa sobre los servicios de {brand} y permite solicitar o agendar una consulta. No se paga desde aquí. El servicio es de orientación en bienestar y no reemplaza la atención médica.</p>
+  </div>
+
+  <h2>1. Quién ofrece los servicios</h2>
+  <ul>
+    <li><strong>Proveedor:</strong> {show(legal.name, 'nombre')}, que opera la marca {brand}.</li>
+    <li><strong>Identificación:</strong> {show(legal.id, 'cédula o NIT')}.</li>
+    <li><strong>Domicilio:</strong> {show(legal.address, 'dirección y ciudad')}, Colombia.</li>
+    <li><strong>Contacto:</strong> <a href={`mailto:${mail}`}>{mail}</a> · {show(legal.phone, 'teléfono')}.</li>
+  </ul>
+  <p>Al usar este sitio o solicitar un servicio aceptas estos términos. Si no estás de acuerdo, no lo uses.</p>
+
+  <h2>2. Qué ofrecemos</h2>
+  <ul>
+    <li><strong>Consulta de orientación:</strong> una conversación con Esther Gómez, especialista en Epigenética y Nutrigenómica, sobre tus objetivos y hábitos de alimentación y rutina.</li>
+    <li><strong>Informe Epixlife con interpretación:</strong> {brand} es <strong>distribuidor</strong> de los informes de Epixlife. Te ayudamos a solicitarlo, coordinamos la muestra de cabello y revisamos contigo el informe en una sesión de interpretación. El informe es elaborado por Epixlife (tecnología S-Drive de Cell Wellbeing), no por {brand}.</li>
+    <li><strong>Seguimiento:</strong> sesiones para revisar avances y ajustar objetivos de bienestar.</li>
+  </ul>
+
+  <h2>3. Alcance y límites del servicio</h2>
+  <ul>
+    <li>Esther Gómez <strong>no es médica</strong>. El servicio es de orientación en bienestar y hábitos; no realiza diagnósticos, no prescribe medicamentos ni tratamientos y no reemplaza la atención de tu profesional de salud.</li>
+    <li>El informe Epixlife <strong>no está destinado a diagnosticar, tratar, curar ni prevenir enfermedades</strong>, ni es un análisis de la secuencia del ADN. No garantizamos resultados específicos de salud.</li>
+    <li>Si tienes síntomas, una condición diagnosticada o una urgencia, acude a un profesional de la salud o a los servicios de urgencias. No tomes decisiones sobre medicamentos o tratamientos con base en este servicio.</li>
+  </ul>
+
+  <h2>4. Cómo se contrata</h2>
+  <ol>
+    <li>Solicitas una consulta con el formulario o reservas un horario en la agenda (Cal.com).</li>
+    <li>Te contactamos para confirmar la cita y explicarte las opciones.</li>
+    <li>Si decides contratar un servicio, te enviamos por escrito (correo o WhatsApp) el detalle, el precio final, la forma de pago, los tiempos estimados y la logística de la muestra. El contrato se perfecciona cuando lo aceptas expresamente.</li>
+  </ol>
+  <p>Enviar el formulario o reservar una cita <strong>no obliga</strong> a contratar ningún servicio ni genera cobro alguno.</p>
+
+  <h2>5. Precios y pagos</h2>
+  <ul>
+    <li>Los precios del sitio están en pesos colombianos (COP) y son <strong>valores de referencia aproximados</strong>. El precio definitivo, con los impuestos y costos adicionales que apliquen (por ejemplo, envío o logística de la muestra), se te informa de forma clara y por escrito antes de que contrates.</li>
+    <li>No se realizan pagos desde este sitio. La forma de pago se acuerda al contratar.</li>
+  </ul>
+
+  <h2>6. Derecho de retracto</h2>
+  <p>Si contratas a distancia (por internet, teléfono o mensajería), la Ley 1480 de 2011 (Estatuto del Consumidor, art. 47) te permite retractarte y pedir la devolución de lo pagado dentro de los <strong>cinco (5) días hábiles</strong> siguientes a la entrega del bien o a la celebración del contrato de servicios. Para ejercerlo, escribe a <a href={`mailto:${mail}`}>{mail}</a> indicando tu nombre y el servicio contratado. Devolveremos el dinero dentro de los treinta (30) días calendario siguientes, por el mismo medio de pago.</p>
+  <p>Según la ley, el retracto <strong>no aplica</strong> a servicios cuya prestación ya comenzó con tu consentimiento, ni a bienes confeccionados o claramente personalizados. Por eso, una vez recolectada tu muestra y encargado tu informe, o realizada la sesión, no procede el retracto sobre esa parte. Te lo recordaremos por escrito antes de iniciar.</p>
+  <p>Si pagas con un medio electrónico y hay fraude, operación no solicitada, pago no recibido o producto no entregado, puedes solicitar la reversión del pago ante tu entidad financiera dentro de los términos del artículo 51 de la Ley 1480 de 2011.</p>
+
+  <h2>7. Citas: reprogramación y cancelación</h2>
+  <p>Puedes reprogramar o cancelar tu cita desde el enlace del correo de confirmación de la agenda o escribiéndonos con antelación. Las condiciones específicas de cada servicio, si las hay, se te informan por escrito antes de contratar.</p>
+
+  <h2>8. Garantía legal</h2>
+  <p>Los servicios y bienes que contrates tienen la garantía legal prevista en la Ley 1480 de 2011. Para hacerla efectiva, escríbenos describiendo el problema; atenderemos tu solicitud conforme a la ley.</p>
+
+  <h2>9. Peticiones, quejas y reclamos</h2>
+  <p>Puedes presentar peticiones, quejas, reclamos o sugerencias a <a href={`mailto:${mail}`}>{mail}</a>. Responderemos dentro de los plazos legales. Si no estás conforme con la respuesta, puedes acudir a la Superintendencia de Industria y Comercio (<a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer">www.sic.gov.co</a>), autoridad de protección al consumidor.</p>
+
+  <h2>10. Uso del sitio</h2>
+  <ul>
+    <li>Usa el sitio de forma lícita y no introduzcas datos falsos o de terceros sin su autorización.</li>
+    <li>No incluyas información médica en el formulario.</li>
+    <li>Las imágenes de ambiente son ilustrativas y no representan a personas reales, salvo las que se identifiquen como tales.</li>
+    <li>Los enlaces a sitios de terceros (Epixlife, Cal.com) se ofrecen por conveniencia; no controlamos su contenido ni sus políticas.</li>
+  </ul>
+
+  <h2>11. Propiedad intelectual</h2>
+  <p>La marca {brand}, el logotipo, los textos, el diseño y las imágenes propias del sitio pertenecen a su titular y no pueden usarse sin autorización. Epixlife, Cell Wellbeing y otras marcas mencionadas pertenecen a sus respectivos dueños.</p>
+
+  <h2>12. Datos personales</h2>
+  <p>El tratamiento de tus datos se rige por nuestra <a href="/privacidad">política de tratamiento de datos personales</a> y la <a href="/cookies">política de cookies</a>.</p>
+
+  <h2>13. Limitación de responsabilidad</h2>
+  <p>En la medida permitida por la ley, no respondemos por decisiones que tomes sin consultar a tu profesional de salud, ni por la indisponibilidad temporal del sitio o de servicios de terceros. Esto no limita los derechos irrenunciables que tienes como consumidor.</p>
+
+  <h2>14. Ley aplicable y cambios</h2>
+  <p>Estos términos se rigen por las leyes de la República de Colombia. Podemos actualizarlos; la versión vigente es la publicada en esta página, y los cambios no afectan contratos ya aceptados.</p>
+</LegalLayout>

@@ -16,7 +16,8 @@ const mime = {
 };
 
 async function servePage(path, req, res) {
-  const file = path === '/' ? '/index.html' : path;
+  // Rutas limpias: /privacidad -> /privacidad/index.html (formato de directorios de Astro).
+  const file = path === '/' ? '/index.html' : /^\/[\w-]+\/?$/.test(path) ? `${path.replace(/\/$/, '')}/index.html` : path;
   const type = mime[extname(file)];
   if (!['GET', 'HEAD'].includes(req.method) || !type || !/^\/(?:[\w-]+\/)*[\w-][\w.-]*$/.test(file)) {
     return res.writeHead(404).end();

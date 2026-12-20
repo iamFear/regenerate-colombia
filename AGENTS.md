@@ -23,7 +23,7 @@ Use two-space indentation, TypeScript, semantic HTML, and descriptive kebab-case
 
 Present Esther Gómez as a specialist in Epigenetics and Nutrigenomics, never as a physician. Do not claim the Epixlife report diagnoses, treats, cures, or prevents disease. Generated imagery is illustrative; never label it as Esther's portrait. Regenerate Colombia is a distributor of Epixlife and the site's goal is to sell the report: copy should invite visitors to get it, never present it as only something they already own, and never state it is an official/authorized distributor unless the owner confirms. Prices are explicitly approximate until replaced by the owner.
 
-`PUBLIC_BOOKING_ENDPOINT` is intentionally unset. Demo submissions must never imply data delivery or a confirmed appointment. Keep private credentials out of public variables. Update privacy information before enabling actual data collection; see `README.md`.
+`PUBLIC_BOOKING_ENDPOINT` is intentionally unset. The site is production-ready: legal pages (`/privacidad`, `/terminos`, `/cookies`) are driven by `src/data/legal.ts`; never invent the owner's ID, address or phone, and never imply data delivery or a confirmed appointment that did not happen. Keep private credentials out of public variables. Update privacy information before enabling actual data collection; see `README.md`.
 
 ## Testing & Pull Requests
 

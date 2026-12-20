@@ -85,7 +85,8 @@ const showSlide = (step: number) => {
   slideIndex = (slideIndex + step + slides.length) % slides.length;
   slides.forEach((slide, i) => { slide.hidden = i !== slideIndex; });
   const status = document.querySelector('#carousel-status');
-  if (status) status.textContent = `${slideIndex + 1} / ${slides.length}`;
+  if (status) status.textContent = `Pregunta ${slideIndex + 1} de ${slides.length}`;
+  document.querySelectorAll('.carousel-progress span').forEach((segment, i) => { segment.classList.toggle('done', i < slideIndex); segment.classList.toggle('active', i === slideIndex); });
   if (!motionPaused) slides[slideIndex].animate([{ transform: 'translateY(10px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'ease-out' });
 };
 const restartCarousel = () => {
@@ -115,9 +116,6 @@ document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach(link => link
 }));
 
 document.querySelectorAll<HTMLDetailsElement>('.faq-list details').forEach(details => details.addEventListener('toggle', () => refresh()));
-const privacy = document.querySelector<HTMLDetailsElement>('#privacidad');
-document.querySelectorAll('a[href="#privacidad"]').forEach(link => link.addEventListener('click', () => { if (privacy) privacy.open = true; }));
-if (location.hash === '#privacidad' && privacy) privacy.open = true;
 
 const form = document.querySelector<HTMLFormElement>('#booking-form');
 const formStatus = document.querySelector<HTMLElement>('#form-status');
@@ -176,7 +174,7 @@ form?.addEventListener('submit', async event => {
   };
   const endpoint = form.dataset.endpoint?.trim();
   if (!endpoint) {
-    showStatus('Formulario completado. Esta es una demostración: no se han enviado tus datos ni reservado una cita. El canal de contacto estará disponible cuando se habilite la agenda.');
+    showStatus(`No es posible enviar la solicitud en este momento y tus datos no se han enviado. Escríbenos a ${form.dataset.contact || 'nuestro correo de contacto'} o agenda en línea.`, true);
     return;
   }
   const netlify = endpoint === 'netlify';
