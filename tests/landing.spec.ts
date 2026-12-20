@@ -26,9 +26,9 @@ test('services, carousel and FAQ respond to keyboard and controls', async ({ pag
   await expect(page.locator('#service-reading')).toBeVisible();
   await expect(page.locator('#service-test')).toBeHidden();
   await page.getByRole('button', { name: 'Ver siguiente explicación' }).click();
-  await expect(page.locator('#carousel-status')).toHaveText('2 / 3');
+  await expect(page.locator('#carousel-status')).toHaveText('Pregunta 2 de 3');
   await page.getByRole('button', { name: 'Ver explicación anterior' }).click();
-  await expect(page.locator('#carousel-status')).toHaveText('1 / 3');
+  await expect(page.locator('#carousel-status')).toHaveText('Pregunta 1 de 3');
   await page.locator('summary').filter({ hasText: '¿Esther es médica?' }).click();
   await expect(page.locator('.faq-list details[open]')).toContainText('No. Esther Gómez');
 });
@@ -41,7 +41,7 @@ async function fillForm(page: import('@playwright/test').Page) {
   await page.locator('input[name="consent"]').check();
 }
 
-test('booking validates fields and does not fake a reservation in preview', async ({ page }) => {
+test('booking validates fields and never fakes a reservation without an endpoint', async ({ page }) => {
   await page.goto('/');
   await page.locator('#booking-form').evaluate(el => { (el as HTMLElement).dataset.endpoint = ''; });
   await page.getByRole('link', { name: 'Quiero conocer mi informe' }).click();
@@ -52,7 +52,7 @@ test('booking validates fields and does not fake a reservation in preview', asyn
   const requests: string[] = [];
   page.on('request', req => { if (req.method() === 'POST') requests.push(req.url()); });
   await page.locator('button[type="submit"]').click();
-  await expect(page.locator('#form-status')).toContainText('no se han enviado tus datos ni reservado una cita');
+  await expect(page.locator('#form-status')).toContainText('tus datos no se han enviado');
   expect(requests).toEqual([]);
 });
 
@@ -148,4 +148,21 @@ test('Esther is visible on the first screen and the question has uninterrupted t
   await expect(page.locator('#intro-title')).toHaveText(/¿Qué te gustaría\s*cambiar hoy\?/);
   await page.locator('.hero-visual').press('Enter');
   await expect(page).toHaveURL(/#esther$/);
+});
+
+test('legal pages are linked, identify the controller and consent links to them', async ({ page }) => {
+  await page.goto('/');
+  for (const [name, path, heading] of [
+    ['Política de privacidad', '/privacidad', 'Política de tratamiento de datos personales'],
+    ['Términos y condiciones', '/terminos', 'Términos y condiciones'],
+    ['Cookies', '/cookies', 'Política de cookies'],
+  ]) {
+    await expect(page.locator('footer').getByRole('link', { name })).toHaveAttribute('href', path);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await page.goto('/');
+  }
+  await expect(page.locator('.consent a[href="/privacidad"]')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/demostraci[oó]n/i);
 });

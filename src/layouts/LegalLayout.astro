@@ -1,0 +1,44 @@
+---
+import '@fontsource-variable/outfit';
+import '../../styles/brand.css';
+import '../styles/global.css';
+import { brand, legal, phoneDisplay } from '../data/legal';
+import Whatsapp from '../components/Whatsapp.astro';
+const { title, description } = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+---
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | {brand}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png?v=2" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=2" />
+  </head>
+  <body>
+    <header class="header wrap">
+      <a href="/" class="brand" aria-label="Regenerate Colombia, inicio"><img src="/images/logo-color.webp" alt="Regenerate" width="110" height="58" /></a>
+      <a class="button button-small nav-cta" href="/#consulta">Agenda tu consulta</a>
+    </header>
+    <main class="legal-page wrap">
+      <article>
+        <p class="legal-back"><a href="/">← Volver al inicio</a></p>
+        <h1>{title}</h1>
+        <p class="legal-updated">Última actualización: {legal.updated}</p>
+        <slot />
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <nav class="legal-links" aria-label="Información legal">
+          <a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a><a href="/cookies">Cookies</a>
+        </nav>
+        <p class="footer-disclaimer">{[brand, legal.name, legal.id, legal.address, legal.email, phoneDisplay].filter(Boolean).join(' · ')}</p>
+      </div>
+    </footer>
+    <Whatsapp />
+  </body>
+</html>

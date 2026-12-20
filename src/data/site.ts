@@ -5,6 +5,7 @@ export const services = [
 ];
 export const money = (value: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
 export const faqs = [
+  ['¿Quién ofrece el informe Epixlife?', 'Regenerate Colombia es distribuidor de Epixlife. Te ayudamos a solicitar tu informe, coordinar la muestra de cabello y entender su contenido con Esther. El informe es elaborado por Epixlife, no por Regenerate.'],
   ['¿Qué es el test epigenético de Epixlife?', 'Es el nombre comercial de un informe de optimización del bienestar elaborado con la tecnología S-Drive de Cell Wellbeing a partir de una muestra de cabello. Se utiliza como punto de conversación sobre hábitos y alimentación. No es una prueba diagnóstica ni un análisis de la secuencia del ADN.'],
   ['¿En qué se diferencia de un test genético?', 'Un test genético analiza el ADN. El informe que ofrecemos aquí es de bioinformación y orientación de bienestar; no secuencia tus genes ni permite conocer tu riesgo clínico de una enfermedad. Esther te explicará su alcance antes de decidir.'],
   ['¿Esther es médica?', 'No. Esther Gómez es especialista en Epigenética y Nutrigenómica y ofrece interpretación de informes y orientación de hábitos. No realiza diagnósticos médicos, prescribe medicamentos ni reemplaza la consulta con tu profesional de salud.'],

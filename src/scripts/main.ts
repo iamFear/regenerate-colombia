@@ -77,13 +77,38 @@ panels.forEach((panel, i) => {
 
 const slides = [...document.querySelectorAll<HTMLElement>('.carousel-slide')];
 let slideIndex = 0;
-document.querySelectorAll<HTMLButtonElement>('[data-carousel]').forEach(button => button.addEventListener('click', () => {
-  slideIndex = (slideIndex + (button.dataset.carousel === 'next' ? 1 : -1) + slides.length) % slides.length;
+const carouselSection = document.querySelector<HTMLElement>('.expectations');
+const carouselDelay = 5000;
+let carouselTimer = 0;
+let carouselHover = false;
+const showSlide = (step: number) => {
+  slideIndex = (slideIndex + step + slides.length) % slides.length;
   slides.forEach((slide, i) => { slide.hidden = i !== slideIndex; });
   const status = document.querySelector('#carousel-status');
-  if (status) status.textContent = `${slideIndex + 1} / ${slides.length}`;
+  if (status) status.textContent = `Pregunta ${slideIndex + 1} de ${slides.length}`;
+  document.querySelectorAll('.carousel-progress span').forEach((segment, i) => { segment.classList.toggle('done', i < slideIndex); segment.classList.toggle('active', i === slideIndex); });
   if (!motionPaused) slides[slideIndex].animate([{ transform: 'translateY(10px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'ease-out' });
+};
+const restartCarousel = () => {
+  window.clearInterval(carouselTimer);
+  carouselSection?.classList.remove('is-playing');
+  if (motionPaused || carouselHover || document.hidden) return;
+  void carouselSection?.offsetWidth;
+  carouselSection?.classList.add('is-playing');
+  carouselTimer = window.setInterval(() => showSlide(1), carouselDelay);
+};
+document.querySelectorAll<HTMLButtonElement>('[data-carousel]').forEach(button => button.addEventListener('click', () => {
+  showSlide(button.dataset.carousel === 'next' ? 1 : -1);
+  restartCarousel();
 }));
+carouselSection?.addEventListener('mouseenter', () => { carouselHover = true; restartCarousel(); });
+carouselSection?.addEventListener('mouseleave', () => { carouselHover = false; restartCarousel(); });
+carouselSection?.addEventListener('focusin', () => { carouselHover = true; restartCarousel(); });
+carouselSection?.addEventListener('focusout', () => { carouselHover = false; restartCarousel(); });
+document.addEventListener('visibilitychange', restartCarousel);
+motionButton?.addEventListener('click', restartCarousel);
+reducedMotion.addEventListener('change', restartCarousel);
+restartCarousel();
 
 document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach(link => link.addEventListener('click', () => {
   const select = document.querySelector<HTMLSelectElement>('#service');
@@ -91,9 +116,6 @@ document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach(link => link
 }));
 
 document.querySelectorAll<HTMLDetailsElement>('.faq-list details').forEach(details => details.addEventListener('toggle', () => refresh()));
-const privacy = document.querySelector<HTMLDetailsElement>('#privacidad');
-document.querySelectorAll('a[href="#privacidad"]').forEach(link => link.addEventListener('click', () => { if (privacy) privacy.open = true; }));
-if (location.hash === '#privacidad' && privacy) privacy.open = true;
 
 const form = document.querySelector<HTMLFormElement>('#booking-form');
 const formStatus = document.querySelector<HTMLElement>('#form-status');
@@ -152,7 +174,7 @@ form?.addEventListener('submit', async event => {
   };
   const endpoint = form.dataset.endpoint?.trim();
   if (!endpoint) {
-    showStatus('Formulario completado. Esta es una demostración: no se han enviado tus datos ni reservado una cita. El canal de contacto estará disponible cuando se habilite la agenda.');
+    showStatus(`No es posible enviar la solicitud en este momento y tus datos no se han enviado. Escríbenos a ${form.dataset.contact || 'nuestro correo de contacto'} o agenda en línea.`, true);
     return;
   }
   const netlify = endpoint === 'netlify';

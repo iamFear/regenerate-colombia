@@ -1,0 +1,36 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { legal, show } from '../data/legal';
+const mail = show(legal.email, 'correo');
+---
+<LegalLayout title="Política de cookies" description="Qué cookies y tecnologías similares usa Regenerate Colombia y cómo controlarlas.">
+  <div class="legal-summary">
+    <p><strong>En resumen:</strong> este sitio no usa cookies de analítica, publicidad ni seguimiento. Solo se cargan servicios de terceros que pueden usar cookies cuando tú decides abrir la agenda.</p>
+  </div>
+
+  <h2>1. Qué son las cookies</h2>
+  <p>Las cookies son pequeños archivos que un sitio guarda en tu dispositivo para recordar información. Otras tecnologías similares cumplen funciones parecidas.</p>
+
+  <h2>2. Qué usamos en este sitio</h2>
+  <ul>
+    <li><strong>Cookies propias:</strong> no usamos cookies propias de analítica, publicidad ni perfilado.</li>
+    <li><strong>Tipografía:</strong> la fuente se sirve desde nuestro propio sitio; no se envía tu información a terceros por este motivo.</li>
+    <li><strong>Registros técnicos:</strong> el proveedor de alojamiento (Netlify) puede registrar la dirección IP y datos básicos de la visita por seguridad y funcionamiento.</li>
+  </ul>
+
+  <h2>3. Servicios de terceros que se cargan por tu acción</h2>
+  <table class="legal-table">
+    <thead><tr><th>Servicio</th><th>Cuándo se carga</th><th>Finalidad</th></tr></thead>
+    <tbody>
+      <tr><td>Cal.com</td><td>Solo cuando pulsas «Ver horarios y agendar»</td><td>Mostrar la agenda y registrar tu reserva. Puede usar cookies o almacenamiento técnico necesarios para que funcione.</td></tr>
+      <tr><td>Netlify Forms</td><td>Cuando envías el formulario</td><td>Recibir tu solicitud.</td></tr>
+    </tbody>
+  </table>
+  <p>Al abrir la agenda aceptas que Cal.com trate tus datos según su política de privacidad (<a href="https://cal.com/privacy" target="_blank" rel="noopener noreferrer">cal.com/privacy</a>). Si no la abres, ese servicio no se carga.</p>
+
+  <h2>4. Cómo controlarlas</h2>
+  <p>Puedes borrar o bloquear cookies desde la configuración de tu navegador. Bloquear las de Cal.com puede impedir que la agenda funcione; en ese caso puedes solicitar tu consulta con el formulario.</p>
+
+  <h2>5. Cambios y contacto</h2>
+  <p>Si empezáramos a usar analítica u otras cookies no esenciales, actualizaremos esta página y te pediremos tu consentimiento antes de activarlas. Para dudas, escribe a <a href={`mailto:${mail}`}>{mail}</a>. El tratamiento de datos se describe en la <a href="/privacidad">política de privacidad</a>.</p>
+</LegalLayout>
